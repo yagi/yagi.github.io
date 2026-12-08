@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dial to Fuse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 小さな玩具デバイスの試作機。静かで手触り重視
+   IDEA: 金庫のダイヤル錠を埋め込んだ丸い表示端末
+   PICTURE: 黒いベゼルに収まった円形画面そのもの
+   COLOUR and TYPE: 夜の筐体色 + タイルだけが色を持つ / M PLUS 1p
+   LAYOUT: 上に小さな見出しとスコア、中央に画面、下に操作説明 */
+:root{color-scheme:light dark;--bg:light-dark(#e9e6df,#111216);--ink:light-dark(#1c1d21,#e6e4de);--sub:light-dark(#5d5f66,#9a9ca3);--case:light-dark(#26272c,#0a0a0c);--btn:light-dark(#fff,#23252b);--line:light-dark(#cfcbc2,#34363d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "M PLUS 1p",system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{max-width:560px;margin:0 auto;padding:20px 16px 8px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font-size:32px;line-height:1.05;margin:0;font-weight:800}
+.scores{display:flex;gap:10px}
+.sc b{font-size:20px;font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums}
+</style>
+<header class="top">
+  <h1>Dial to Fuse</h1>
+  <div class="scores">
+    <div class="sc"><b id="score" aria-label="スコア">0</b></div>
+  </div>
+</header>
+
+<style>
+.stage{display:flex;justify-content:center;padding:12px 16px}
+.case{position:relative;border-radius:50%;padding:16px;background:var(--case);box-shadow:0 0 0 2px #3a3c43,0 18px 40px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.08)}
+canvas{display:block;border-radius:50%;touch-action:none;cursor:grab;background:#050507}
+canvas:active{cursor:grabbing}
+.ov{position:absolute;inset:16px;border-radius:50%;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(5,5,8,.8);color:#fff;text-align:center;padding:20px}
+.ov.show{display:flex}
+.ov p{margin:0;font-size:24px;font-weight:800;letter-spacing:.04em}
+.ov small{font-size:20px;font-weight:700;color:#ddd;font-variant-numeric:tabular-nums}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--btn);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
+.ov button{background:#fff;color:#111;border:0}
+</style>
+<main>
+  <div class="stage">
+    <div class="case" id="case">
+      <canvas id="cv" aria-label="Dial to Fuseの盤面"></canvas>
+      <div class="ov" id="ov"><p id="ovt"></p><small id="ovs"></small><button id="ovb"></button></div>
+    </div>
+  </div>
+</main>
+
+<style>
+.help{max-width:560px;margin:8px auto 40px;padding:0 16px;font-size:15px;color:var(--sub)}
+.help .lead{font-size:17px;color:var(--ink);margin:12px 0 6px;text-align:center}
+.help details{margin-top:14px}
+.help summary{cursor:pointer;color:var(--ink);padding:10px 0}
+.help details ul{margin-top:4px}
+.help ul{margin:0;padding-left:1.2em}
+kbd{font:13px/1 ui-monospace,monospace;border:1px solid var(--line);border-radius:4px;padding:2px 5px;background:var(--btn);color:var(--ink)}
+</style>
+<section class="help">
+  <!-- キーボード操作の説明（キー操作は無効化中）
+  <details>
+    <summary>キーボードで遊ぶ</summary>
+    <ul>
+      <li><kbd>←</kbd><kbd>→</kbd> 外周を回す、<kbd>↑</kbd><kbd>↓</kbd> 内周を回す</li>
+      <li>キーボードの4×4の格子が盤面に対応：外周は <kbd>2</kbd><kbd>3</kbd><kbd>R</kbd><kbd>F</kbd><kbd>C</kbd><kbd>X</kbd><kbd>A</kbd><kbd>Q</kbd>、内周は <kbd>W</kbd><kbd>E</kbd><kbd>D</kbd><kbd>S</kbd>、中心は <kbd>Space</kbd></li>
+      <li><kbd>Backspace</kbd> で1手戻す</li>
+    </ul>
+  </details>
+  -->
+</section>
+
+<script>
+{
+const NO=8, NI=4, TAU=Math.PI*2;
+const NS={outer:NO,inner:NI}, ST={outer:TAU/NO,inner:TAU/NI};
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+let S,R,cx,cy,r0,r1,r2;
+let st, won=false, over=false, small=false;
+const vis={inner:0,outer:0}, snap={inner:null,outer:null};
+let pops=[], drag=null, anim=null, animEnd=0;
+const SLIDE=150, POP=220;
+
+function layout(){
+  const avail=Math.min(window.innerWidth-56,window.innerHeight-200,460);
+  S=small?240:Math.max(240,Math.floor(avail));
+  const d=window.devicePixelRatio||1;
+  cv.width=S*d;cv.height=S*d;cv.style.width=S+'px';cv.style.height=S+'px';
+  ctx.setTransform(d,0,0,d,0,0);
+  R=S/2;cx=R;cy=R;r0=R*.27;r1=R*.6;r2=R*.98;
+}
+const clone=s=>({c:s.c,inner:s.inner.slice(),outer:s.outer.slice(),score:s.score});
+
+function newGame(){
+  st={c:0,inner:Array(NI).fill(0),outer:Array(NO).fill(0),score:0};
+  won=false;over=false;pops=[];anim=null;animEnd=0;
+  spawn();spawn();hideOv();ui();
+}
+/* タイルは合体と回転でしか動かないので、新しいタイルは盤面全体の空きマスにランダムで出す */
+const CELLS=[['c',0],...[0,1,2,3].map(j=>['inner',j]),...[0,1,2,3,4,5,6,7].map(k=>['outer',k])];
+function spawn(){
+  const e=CELLS.filter(c=>!get(c));
+  if(!e.length)return;
+  const c=e[Math.random()*e.length|0];put(c,Math.random()<.9?2:4);
+  pops.push({ring:c[0],i:c[1],t:Math.max(performance.now(),animEnd),k:'s'});
+}
+function rotate(ring,k){
+  const n=NS[ring],a=st[ring],b=Array(n).fill(0);
+  for(let i=0;i<n;i++)b[((i+k)%n+n)%n]=a[i];
+  if(a.every((v,i)=>v===b[i]))return false;
+  st[ring]=b;return true;
+}
+const get=([r,i])=>r==='c'?st.c:st[r][i];
+const put=([r,i],v)=>{if(r==='c')st.c=v;else st[r][i]=v};
+/* 合体できる隣り合い（外周ペア・内周ペア・内周と外周・中心と内周）でつながった、同じ数字のかたまり */
+function nbr([r,i]){
+  if(r==='c')return [0,1,2,3].map(j=>['inner',j]);
+  if(r==='inner')return [['c',0],['inner',i^1],['outer',2*i],['outer',2*i+1]];
+  return [['outer',i^1],['inner',i>>1]];
+}
+function comp(start){
+  const v=get(start), seen=new Set([start.join()]), q=[start], res=[];
+  while(q.length){const c=q.shift();res.push(c);
+    for(const n of nbr(c)){const k=n.join();if(!seen.has(k)&&get(n)===v){seen.add(k);q.push(n)}}}
+  return res;
+}
+/* タップ：つながった同じ数字が2枚以上あれば、タップしたマスへ全部集めて合計値にする */
+function tapCell(cell){
+  if(!get(cell))return false;
+  const C=comp(cell);
+  if(C.length<2)return false;
+  const v=get(cell), K=cell.join(), others=C.filter(c=>c.join()!==K), all=[cell,...others];
+  others.forEach(c=>put(c,0));put(cell,v*C.length);st.score+=v*C.length;
+  const now=performance.now();
+  anim={t0:now,cells:all,moves:all.map((c,i)=>({src:i,dst:0,v}))};animEnd=now+SLIDE;
+  pops.push({ring:cell[0],i:cell[1],t:animEnd,k:'m'});
+  return true;
+}
+function act(fn){
+  anim=null;animEnd=0;
+  if(!fn())return false;
+  spawn();ui();
+  const mx=Math.max(st.c,...st.inner,...st.outer);
+  if(!won&&mx>=2048){won=true;showOv('2048 達成','続けて遊べます','続ける',hideOv)}
+  else if(isOver()){over=true;showOv('GAME OVER',String(st.score))}
+  return true;
+}
+/* 盤面が埋まっていても、回転で作れる並びのどこかで合体できれば続行 */
+function isOver(){
+  const o=st.outer,n=st.inner;
+  if(!st.c||n.includes(0)||o.includes(0)){
+    /* 空きがあっても、回しても何も変わらず合体もできなければ終了 */
+    const moves=r=>st[r].some((v,i,a)=>v!==a[(i+1)%a.length]);
+    return !moves('outer')&&!moves('inner')&&!CELLS.some(c=>get(c)&&comp(c).length>1);
+  }
+  if(n.includes(st.c))return false;
+  if(n.some(v=>o.includes(v)))return false;
+  if(n.some((v,i)=>v===n[(i+1)%NI]))return false;
+  return !o.some((v,i)=>v===o[(i+1)%NO]);
+}
+function ui(){
+  $('score').textContent=st.score;
+}
+function showOv(t,s,b,fn){$('ovt').textContent=t;$('ovs').textContent=s;$('ovb').hidden=!b;$('ovb').textContent=b||'';$('ovb').onclick=fn||null;$('ov').classList.add('show')}
+function hideOv(){$('ov').classList.remove('show')}
+
+/* ---------- 描画 ---------- */
+function col(v){
+  const e=Math.log2(v);
+  if(!Number.isInteger(e))return {f:`hsl(${(28+e*31)%360} 10% 40%)`,t:'#f2f2f2'};
+  const h=(28+e*31)%360, l=e<=2?78:Math.max(42,64-e*1.6), s=e<=2?40:72;
+  return {f:`hsl(${h} ${s}% ${l}%)`,t:e<=2?'#2a2620':'#fff'};
+}
+function wedge(ri,ro,a0,a1,pad){
+  const po=pad/ro, pi=pad/Math.max(ri,1);
+  ctx.beginPath();
+  ctx.arc(cx,cy,ro-pad/2,a0+po,a1-po);
+  ctx.arc(cx,cy,ri+pad/2,a1-pi,a0+pi,true);
+  ctx.closePath();
+}
+/* 拡大率と、合体直後の白い光の強さ */
+function popF(ring,i,now){
+  for(const p of pops){if(p.ring!==ring||p.i!==i)continue;
+    const t=(now-p.t)/POP; if(t>=1)continue;
+    if(t<0)return p.k==='s'?{f:0,fl:0}:{f:1,fl:0};
+    return p.k==='s'?{f:.35+.65*t,fl:0}:{f:1+.2*Math.sin(t*Math.PI),fl:.6*(1-t)};}
+  return {f:1,fl:0};
+}
+const hidden=(ring,i,now)=>anim&&now<animEnd&&anim.cells.some(c=>c[0]===ring&&c[1]===i);
+/* セルの形（内径・外径・中心角・半角）と文字位置。中心は円として扱う */
+function geom(cell,toward){
+  const [r,i]=cell;
+  if(r==='c')return{ri:0,ro:r0,a:toward,ha:Math.PI,lx:cx,ly:cy,fs:R*.17};
+  const a=(r==='outer'?angO(i):angI(i))+vis[r], ri=r==='outer'?r1:r0, ro=r==='outer'?r2:r1, m=(ri+ro)/2;
+  return{ri,ro,a,ha:ST[r]/2,lx:cx+Math.cos(a)*m,ly:cy+Math.sin(a)*m,fs:R*(r==='outer'?.13:.14)};
+}
+/* 合体できる隣り合い（外周ペア・内周と外周・中心と内周）は、区切りを同じ色で埋めてつなげて見せる */
+function bridges(now){
+  if(anim&&now<animEnd)return;
+  const pad=Math.max(2,R*.022), ok=(r,i)=>popF(r,i,now).f===1;
+  const paint=v=>{ctx.fillStyle=col(v).f;ctx.fill()};
+  const strip=(ri,ro,a0,a1)=>{ctx.beginPath();ctx.arc(cx,cy,ro,a0,a1);ctx.arc(cx,cy,ri,a1,a0,true);ctx.closePath()};
+  const O=st.outer,I=st.inner;
+  if(vis.outer===0)for(let j=0;j<NI;j++){
+    const a=O[2*j],b=O[2*j+1];
+    if(!a||a!==b||!ok('outer',2*j)||!ok('outer',2*j+1))continue;
+    const ang=-Math.PI/2+(2*j+1)*ST.outer, ro=r2-pad/2, ri=I[j]===a&&vis.inner===0?r1-pad/2-1:r1+pad/2, dO=(pad+2)/ro, dI=(pad+2)/(r1+pad/2);
+    ctx.beginPath();ctx.arc(cx,cy,ro,ang-dO,ang+dO);ctx.arc(cx,cy,ri,ang+dI,ang-dI,true);ctx.closePath();
+    paint(a,r1,r2);
+  }
+  if(vis.inner===0)for(let m=0;m<2;m++){
+    const a=I[2*m],b=I[2*m+1];
+    if(!a||a!==b||!ok('inner',2*m)||!ok('inner',2*m+1))continue;
+    const ang=-Math.PI/2+(2*m+1)*ST.inner, ro=r1-pad/2, ri=st.c===a?r0-pad-1:r0+pad/2, dO=(pad+2)/ro, dI=(pad+2)/(r0+pad/2);
+    ctx.beginPath();ctx.arc(cx,cy,ro,ang-dO,ang+dO);ctx.arc(cx,cy,ri,ang+dI,ang-dI,true);ctx.closePath();
+    paint(a,r0,r1);
+  }
+  if(vis.outer===0&&vis.inner===0)for(let k=0;k<NO;k++){
+    const v=O[k];if(!v||v!==I[k>>1]||!ok('outer',k)||!ok('inner',k>>1))continue;
+    const a=angO(k),h=ST.outer/2-pad/r1;
+    strip(r1-pad/2-1,r1+pad/2+1,a-h,a+h);paint(v,r1-pad,r1+pad);
+  }
+  if(vis.inner===0&&st.c&&ok('c',0))for(let j=0;j<NI;j++){
+    if(I[j]!==st.c||!ok('inner',j))continue;
+    const a=angI(j),h=ST.inner/2-pad/r0;
+    strip(r0-pad-1,r0+pad/2+1,a-h,a+h);paint(st.c,r0-pad,r0+pad);
+  }
+}
+function drawMoves(now){
+  if(!anim||now>=animEnd)return;
+  const t=Math.min(1,(now-anim.t0)/SLIDE), e=1-(1-t)**3, pad=Math.max(2,R*.022), L=(a,b)=>a+(b-a)*e;
+  const cells=anim.cells, base=geom(cells[1],0).a;
+  for(const m of anim.moves){
+    const A=geom(cells[m.src],base), B=geom(cells[m.dst],base), c=col(m.v);
+    const ri=L(A.ri,B.ri), ro=L(A.ro,B.ro), a=L(A.a,B.a), ha=L(A.ha,B.ha);
+    if(ha>Math.PI*.98){ctx.beginPath();ctx.arc(cx,cy,ro-pad,0,TAU)}else wedge(ri,ro,a-ha,a+ha,pad);
+    ctx.fillStyle=c.f;ctx.globalAlpha=m.src===m.dst?1:.95;ctx.fill();ctx.globalAlpha=1;
+    label(m.v,L(A.lx,B.lx),L(A.ly,B.ly),L(A.fs,B.fs),c.t);
+  }
+}
+function label(v,x,y,size,c){
+  const txt=String(v);
+  const f=size*(txt.length>=4?.66:txt.length===3?.8:1);
+  ctx.fillStyle=c;ctx.font=`800 ${f}px "M PLUS 1p",system-ui,sans-serif`;
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,x,y+f*.04);
+}
+const angO=k=>-Math.PI/2+(k+.5)*ST.outer, angI=j=>-Math.PI/2+(j+.5)*ST.inner;
+function drawRing(ring,ri,ro,now){
+  const off=vis[ring], pad=Math.max(2,R*.022), arr=st[ring], step=ST[ring];
+  for(let i=0;i<arr.length;i++){
+    const am=-Math.PI/2+(i+.5)*step+off, hid=hidden(ring,i,now), v=hid?0:arr[i];
+    const p=v?popF(ring,i,now):{f:1,fl:0}, show=v&&p.f>0, f=show?p.f:1, mid=(ri+ro)/2, hw=(ro-ri)/2*f, ha=step/2*f;
+    wedge(mid-hw,mid+hw,am-ha,am+ha,pad);
+    if(show){const c=col(v);ctx.fillStyle=c.f;ctx.fill();
+      if(p.fl){ctx.fillStyle=`rgba(255,255,255,${p.fl})`;ctx.fill()}
+      label(v,cx+Math.cos(am)*mid,cy+Math.sin(am)*mid,R*(ring==='outer'?.13:.14),c.t);
+    }else{ctx.fillStyle='#16171c';ctx.fill()}
+  }
+}
+function draw(now){
+  ctx.clearRect(0,0,S,S);
+  const g=ctx.createRadialGradient(cx,cy,0,cx,cy,R);g.addColorStop(0,'#1b1c22');g.addColorStop(1,'#08080b');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.fill();
+  for(const ring of ['inner','outer']){const sn=snap[ring];
+    if(sn){const t=Math.min(1,(now-sn.t)/160);vis[ring]=sn.from*(1-(1-(1-t)**3));if(t>=1){vis[ring]=0;snap[ring]=null}}}
+  drawRing('outer',r1,r2,now);
+  drawRing('inner',r0,r1,now);
+  /* 越えられない壁（ペアの境目）は、明るい灰色の盛り上がった棒で描く。
+     数字が違うだけの境目は、暗い細い溝のまま */
+  const wall=(a,ra,rb)=>{const x0=cx+Math.cos(a)*ra,y0=cy+Math.sin(a)*ra,x1=cx+Math.cos(a)*rb,y1=cy+Math.sin(a)*rb,W=Math.max(4,R*.04);
+    ctx.lineCap='round';
+    for(const [w,c] of [[W+2,'#1d1f24'],[W,'#5f636e'],[Math.max(1,W*.25),'#9a9eaa']]){ctx.lineWidth=w;ctx.strokeStyle=c;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke()}};
+  for(let q=0;q<NI;q++)wall(-Math.PI/2+q*ST.inner,r1,r2+R*.01);
+  for(const a of [-Math.PI/2,Math.PI/2])wall(a,r0+R*.01,r1);
+  const cv0=hidden('c',0,now)?0:st.c, p=cv0?popF('c',0,now):{f:1,fl:0}, show=cv0&&p.f>0;
+  ctx.beginPath();ctx.arc(cx,cy,(r0-Math.max(2,R*.022))*(show?p.f:1),0,TAU);
+  if(show){const c=col(cv0);ctx.fillStyle=c.f;ctx.fill();
+    if(p.fl){ctx.fillStyle=`rgba(255,255,255,${p.fl})`;ctx.fill()}
+    label(cv0,cx,cy,R*.17,c.t)}
+  else{ctx.fillStyle='#16171c';ctx.fill()}
+  bridges(now);
+  drawMoves(now);
+  pops=pops.filter(q=>now-q.t<POP);
+  if(anim&&now>=animEnd)anim=null;
+  requestAnimationFrame(draw);
+}
+
+/* ---------- 入力 ---------- */
+function pt(e){const b=cv.getBoundingClientRect();const x=e.clientX-b.left,y=e.clientY-b.top;return{x,y,d:Math.hypot(x-cx,y-cy),a:Math.atan2(y-cy,x-cx)}}
+const outAt=a=>((Math.floor((a+Math.PI/2)/ST.outer)%NO)+NO)%NO;
+cv.addEventListener('pointerdown',e=>{
+  if($('ov').classList.contains('show'))return;
+  const p=pt(e);if(p.d>R)return;
+  drag={p0:p,mode:null,ring:p.d<r0?null:p.d<r1?'inner':'outer',last:p.a,acc:0,k:outAt(p.a)};
+  cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointermove',e=>{
+  if(!drag)return;const p=pt(e),p0=drag.p0,dx=p.x-p0.x,dy=p.y-p0.y;
+  if(!drag.mode&&Math.hypot(dx,dy)>8){
+    if(p0.d<4){drag.mode='none';return}
+    const ux=(p0.x-cx)/p0.d,uy=(p0.y-cy)/p0.d,rad=dx*ux+dy*uy,tan=-dx*uy+dy*ux;
+    if(Math.abs(tan)>Math.abs(rad)&&drag.ring){drag.mode='rot';snap[drag.ring]=null}
+    else drag.mode='none';
+  }
+  if(drag.mode==='rot'){let da=p.a-drag.last;if(da>Math.PI)da-=TAU;if(da<-Math.PI)da+=TAU;drag.acc+=da;drag.last=p.a;vis[drag.ring]=drag.acc}
+});
+function endDrag(){
+  if(!drag)return;const d=drag;drag=null;
+  if(d.mode==='rot'){
+    const step=ST[d.ring],k=Math.round(d.acc/step);let rest=d.acc;
+    /* 回しても並びが変わらない（全部同じ数字・空）ときも、手数は数えずに見た目だけ回った位置で止める */
+    if(k%NS[d.ring]!==0){act(()=>rotate(d.ring,k));rest=d.acc-k*step}
+    vis[d.ring]=rest;snap[d.ring]={from:rest,t:performance.now()};
+  }else if(!d.mode){
+    const cell=d.ring==='outer'?['outer',d.k]:d.ring==='inner'?['inner',((Math.floor((d.p0.a+Math.PI/2)/ST.inner)%NI)+NI)%NI]:['c',0];
+    act(()=>tapCell(cell));
+  }
+}
+cv.addEventListener('pointerup',endDrag);
+cv.addEventListener('pointercancel',endDrag);
+/* キーボード操作は連打を招くので無効化（残しておく）
+( キーボードの4×4の格子を盤面に見立てる：内側の w e s d が内周、まわりの8キーが外周、スペースが中心
+   1 2 3 4
+   q w e r
+   a s d f
+   z x c v   （四隅の 1 4 v z は外周ペアの真ん中なので未割り当て） )
+const TAPKEY={Digit3:['outer',0],KeyR:['outer',1],KeyF:['outer',2],KeyC:['outer',3],KeyX:['outer',4],KeyA:['outer',5],KeyQ:['outer',6],Digit2:['outer',7],
+  KeyE:['inner',0],KeyD:['inner',1],KeyS:['inner',2],KeyW:['inner',3],Space:['c',0]};
+window.addEventListener('keydown',e=>{
+  if($('ov').classList.contains('show'))return;
+  const rk={ArrowLeft:['outer',-1],ArrowRight:['outer',1],ArrowDown:['inner',-1],ArrowUp:['inner',1]}[e.key];
+  if(rk){e.preventDefault();const [r,k]=rk;
+    ( 回した後の並びを、回す前の見た目の位置から滑らかに回し込む )
+    if(act(()=>rotate(r,k))){const from=vis[r]-k*ST[r];vis[r]=from;snap[r]={from,t:performance.now()}}}
+  else if(TAPKEY[e.code]){e.preventDefault();act(()=>tapCell(TAPKEY[e.code]))}
+});
+*/
+/* 矢印キーでの回転だけ有効（←→ 外周、↑↓ 内周）。回した後の並びを、回す前の見た目の位置から滑らかに回し込む */
+window.addEventListener('keydown',e=>{
+  if($('ov').classList.contains('show'))return;
+  const rk={ArrowLeft:['outer',-1],ArrowRight:['outer',1],ArrowDown:['inner',-1],ArrowUp:['inner',1]}[e.key];
+  if(!rk)return;
+  e.preventDefault();const [r,k]=rk;
+  act(()=>rotate(r,k));const from=vis[r]-k*ST[r];vis[r]=from;snap[r]={from,t:performance.now()};
+});
+document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>b.blur()));
+window.addEventListener('resize',layout);
+
+layout();newGame();requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>
