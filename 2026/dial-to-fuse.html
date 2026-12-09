@@ -30,12 +30,14 @@ h1{display:flex;align-items:center;gap:10px}
 .help-btn.ping{animation:ping .6s ease-out}
 @keyframes ping{0%{transform:scale(1)}35%{transform:scale(1.08)}100%{transform:scale(1)}}
 .scores{display:flex;gap:10px}
-.sc b{font-size:20px;font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums}
+.sc{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;color:var(--sub);font-variant-numeric:tabular-nums}
+.sc b{font-size:20px;font-weight:700}
+.sc span{font-size:14px}
 </style>
 <header class="top">
   <h1>Dial to Fuse <button id="title" class="help-btn" type="button" aria-label="遊び方">?</button></h1>
   <div class="scores">
-    <div class="sc"><b id="score" aria-label="スコア">0</b></div>
+    <div class="sc"><b id="score" aria-label="points">0</b><span id="steps" aria-label="steps">0</span></div>
   </div>
 </header>
 
@@ -44,10 +46,13 @@ h1{display:flex;align-items:center;gap:10px}
 .case{position:relative;border-radius:50%;padding:16px;background:var(--case);box-shadow:0 0 0 2px #3a3c43,0 18px 40px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.08)}
 canvas{display:block;border-radius:50%;touch-action:none;cursor:grab;background:#050507}
 canvas:active{cursor:grabbing}
-.ov{position:absolute;inset:16px;border-radius:50%;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(5,5,8,.8);color:#fff;text-align:center;padding:20px}
+.ov{position:absolute;inset:16px;border-radius:50%;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(5,5,8,.5);color:#fff;text-align:center;padding:20px;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 12px rgba(0,0,0,.6)}
 .ov.show{display:flex}
 .ov p{margin:0;font-size:24px;font-weight:800;letter-spacing:.04em}
-.ov small{font-size:20px;font-weight:700;color:#ddd;font-variant-numeric:tabular-nums}
+.ov small{font-size:18px;font-weight:700;color:#eee;font-variant-numeric:tabular-nums}
+.share{display:flex;gap:14px;margin-top:2px}
+.share[hidden]{display:none}
+.lnk,.ov .lnk{background:none;border:0;border-radius:0;min-height:36px;padding:0 2px;color:#fff;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer;text-shadow:inherit}
 button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--btn);color:var(--ink);cursor:pointer}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
@@ -57,7 +62,7 @@ button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
   <div class="stage">
     <div class="case" id="case">
       <canvas id="cv" aria-label="Dial to Fuseの盤面"></canvas>
-      <div class="ov" id="ov"><p id="ovt"></p><small id="ovs"></small><button id="ovb"></button></div>
+      <div class="ov" id="ov"><p id="ovt"></p><small id="ovs"></small><button id="ovb"></button><div class="share" id="share" hidden><button class="lnk" id="cpT" type="button">Share</button><button class="lnk" id="cpI" type="button">Share Image</button></div></div>
     </div>
   </div>
 </main>
@@ -84,6 +89,20 @@ button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
     </ol>
     <p class="go">Tap to Close</p>
   </div>
+</div>
+
+<style>
+.shot{position:fixed;inset:0;z-index:11;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;background:rgba(8,8,12,.75);color:#fff;text-align:center}
+.shot[hidden]{display:none}
+.shot img{max-width:min(92vw,600px);max-height:70vh;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.shot textarea{width:min(92vw,420px);height:7.5em;font:15px/1.5 system-ui,sans-serif;border-radius:10px;border:0;padding:10px}
+.shot p{margin:0;font-size:14px;color:#ddd}
+</style>
+<div class="shot" id="shot" hidden role="dialog" aria-modal="true" aria-label="プレイ結果">
+  <img id="shotImg" alt="プレイ結果の画像" hidden>
+  <textarea id="shotTxt" readonly hidden></textarea>
+  <p id="shotMsg"></p>
+  <button class="lnk" id="shotX" type="button" style="color:#fff">Close</button>
 </div>
 
 <style>
@@ -128,10 +147,10 @@ function layout(){
   ctx.setTransform(d,0,0,d,0,0);
   R=S/2;cx=R;cy=R;r0=R*.27;r1=R*.6;r2=R*.98;
 }
-const clone=s=>({c:s.c,inner:s.inner.slice(),outer:s.outer.slice(),score:s.score});
+const clone=s=>({c:s.c,inner:s.inner.slice(),outer:s.outer.slice(),score:s.score,steps:s.steps});
 
 function newGame(){
-  st={c:0,inner:Array(NI).fill(0),outer:Array(NO).fill(0),score:0};
+  st={c:0,inner:Array(NI).fill(0),outer:Array(NO).fill(0),score:0,steps:0};
   won=false;over=false;pops=[];anim=null;animEnd=0;
   spawn();spawn();hideOv();ui();
 }
@@ -178,10 +197,10 @@ function tapCell(cell){
 function act(fn){
   anim=null;animEnd=0;
   if(!fn())return false;
-  spawn();ui();
+  st.steps++;spawn();ui();
   const mx=Math.max(st.c,...st.inner,...st.outer);
   if(!won&&mx>=2048){won=true;showOv('2048 達成','続けて遊べます','続ける',hideOv)}
-  else if(isOver()){over=true;showOv('GAME OVER',String(st.score))}
+  else if(isOver()){over=true;showOv('GAME OVER',`${st.score} points / ${st.steps} steps`);$('share').hidden=false}
   return true;
 }
 /* 盤面が埋まっていても、回転で作れる並びのどこかで合体できれば続行 */
@@ -198,10 +217,10 @@ function isOver(){
   return !o.some((v,i)=>v===o[(i+1)%NO]);
 }
 function ui(){
-  $('score').textContent=st.score;
+  $('score').textContent=st.score;$('steps').textContent=st.steps;
 }
 function showOv(t,s,b,fn){$('ovt').textContent=t;$('ovs').textContent=s;$('ovb').hidden=!b;$('ovb').textContent=b||'';$('ovb').onclick=fn||null;$('ov').classList.add('show')}
-function hideOv(){$('ov').classList.remove('show')}
+function hideOv(){$('ov').classList.remove('show');$('share').hidden=true}
 
 /* ---------- 描画 ---------- */
 function col(v){
@@ -375,6 +394,49 @@ window.addEventListener('keydown',e=>{
 });
 */
 
+
+/* ---------- プレイ結果の共有（文面コピー・画像コピー） ---------- */
+const SHARE_URL='https://yagi.github.io/2026/dial-to-fuse.html';
+const maxTile=()=>Math.max(st.c,...st.inner,...st.outer);
+const resultText=()=>`Dial to Fuse\n${st.score} points / ${st.steps} steps (max ${maxTile()})\n#DialToFuse`+(SHARE_URL?`\n${SHARE_URL}`:'');
+function flash(btn,msg){const t=btn.dataset.t||(btn.dataset.t=btn.textContent);btn.textContent=msg;setTimeout(()=>btn.textContent=t,1500)}
+function openShot({img,text,msg}){
+  $('shotImg').hidden=!img;if(img)$('shotImg').src=img;
+  $('shotTxt').hidden=!text;if(text){$('shotTxt').value=text}
+  $('shotMsg').textContent=msg;$('shot').hidden=false;
+  if(text){$('shotTxt').focus();$('shotTxt').select()}
+}
+$('shotX').addEventListener('click',()=>{$('shot').hidden=true});
+$('cpT').addEventListener('click',async()=>{
+  const t=resultText();
+  try{await navigator.clipboard.writeText(t);flash($('cpT'),'Copied!')}
+  catch(e){openShot({text:t,msg:'Copy the text above'})}
+});
+/* 結果カード画像：盤面＋タイトル＋点数を1枚の横長画像にまとめる */
+function resultCard(){
+  const W=1200,H=630,c=document.createElement('canvas');c.width=W;c.height=H;
+  const g=c.getContext('2d'),F='"M PLUS 1p",system-ui,sans-serif';
+  g.fillStyle='#111216';g.fillRect(0,0,W,H);
+  const B=540,bx=50,by=(H-B)/2;
+  g.fillStyle='#0a0a0c';g.beginPath();g.arc(bx+B/2,by+B/2,B/2+14,0,Math.PI*2);g.fill();
+  g.strokeStyle='#3a3c43';g.lineWidth=3;g.stroke();
+  g.drawImage(cv,bx,by,B,B);
+  const x=660;g.textBaseline='alphabetic';
+  g.fillStyle='#e6e4de';g.font=`800 64px ${F}`;g.fillText('Dial to Fuse',x,190);
+  g.fillStyle='#fff';g.font=`800 88px ${F}`;g.fillText(String(st.score),x,320);
+  g.fillStyle='#9a9ca3';g.font=`700 30px ${F}`;g.fillText('points',x+4,362);
+  g.fillStyle='#e6e4de';g.font=`700 44px ${F}`;g.fillText(`${st.steps} steps  ·  max ${maxTile()}`,x,440);
+  if(SHARE_URL){g.fillStyle='#9a9ca3';g.font=`400 22px ${F}`;g.fillText(SHARE_URL.replace(/^https?:\/\//,''),x,560)}
+  return c;
+}
+$('cpI').addEventListener('click',async()=>{
+  const card=resultCard();
+  try{
+    if(!window.ClipboardItem||!navigator.clipboard?.write)throw new Error('no');
+    await navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(r=>card.toBlob(r,'image/png'))})]);
+    flash($('cpI'),'Copied!');
+  }catch(e){openShot({img:card.toDataURL('image/png'),msg:'Long-press or right-click to save'})}
+});
 /* 説明カード：タイトル脇の ? から広がって出てきて、閉じると ? へ吸い込まれる */
 const intro=$('intro'), card=$('card'), titleBtn=$('title');
 function toTitle(){
