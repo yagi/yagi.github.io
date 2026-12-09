@@ -40,12 +40,25 @@ h1{display:flex;align-items:center;gap:10px}
 <header class="top">
   <h1>Dial to Fuse <button id="title" class="help-btn" type="button" aria-label="遊び方">?</button></h1>
   <div class="scores">
-    <div class="sc"><b id="score" aria-label="points">0</b><span id="steps" aria-label="steps">0</span></div>
+    <div class="hr">
+      <div class="sc"><b id="score" aria-label="points">0</b><span id="steps" aria-label="steps">0</span></div>
+    <div class="sharewrap">
+      <div class="sharepop" id="sharePop" hidden><button class="lnk" id="spI" type="button">Image</button><button class="lnk" id="spT" type="button">Text</button></div>
+      <button class="sharebtn" id="shareBtn" type="button" aria-label="途中経過を共有"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+    </div>
+    </div>
   </div>
 </header>
 
 <style>
 .stage{display:flex;justify-content:center;padding:12px 16px}
+.hr{display:flex;align-items:center;gap:4px}
+.sharewrap{position:relative;z-index:5}
+.sharebtn{width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;background:transparent;color:var(--sub);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sharebtn:hover{color:var(--ink)}
+.sharepop{position:absolute;right:0;top:46px;display:flex;flex-direction:column;align-items:flex-end;gap:2px;background:var(--btn);border:1px solid var(--line);border-radius:10px;padding:6px 12px;box-shadow:0 8px 24px rgba(0,0,0,.2);white-space:nowrap}
+.sharepop[hidden]{display:none}
+.sharepop .lnk{color:var(--ink);text-shadow:none}
 .case{position:relative;border-radius:50%;padding:16px;background:var(--case);box-shadow:0 0 0 2px #3a3c43,0 18px 40px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.08)}
 canvas{display:block;border-radius:50%;touch-action:none;cursor:grab;background:#050507}
 canvas:active{cursor:grabbing}
@@ -408,7 +421,7 @@ window.addEventListener('keydown',e=>{
 const SAVE_KEY='dial-to-fuse.save.v1';
 const SHARE_URL='https://yagi.github.io/2026/dial-to-fuse.html';
 const maxTile=()=>Math.max(st.c,...st.inner,...st.outer);
-const resultText=()=>`Dial to Fuse\n${st.score} points / ${st.steps} steps (max ${maxTile()})\n#DialToFuse`+(SHARE_URL?`\n${SHARE_URL}`:'');
+const resultText=()=>`Dial to Fuse\n${st.score} points / ${st.steps} steps\n#DialToFuse`+(SHARE_URL?`\n${SHARE_URL}`:'');
 function flash(btn,msg){const t=btn.dataset.t||(btn.dataset.t=btn.textContent);btn.textContent=msg;setTimeout(()=>btn.textContent=t,1500)}
 function openShot({img,text,msg}){
   $('shotImg').hidden=!img;if(img)$('shotImg').src=img;
@@ -417,11 +430,12 @@ function openShot({img,text,msg}){
   if(text){$('shotTxt').focus();$('shotTxt').select()}
 }
 $('shotX').addEventListener('click',()=>{$('shot').hidden=true});
-$('cpT').addEventListener('click',async()=>{
+async function copyText(btn){
   const t=resultText();
-  try{await navigator.clipboard.writeText(t);flash($('cpT'),'Copied!')}
+  try{await navigator.clipboard.writeText(t);flash(btn,'Copied!')}
   catch(e){openShot({text:t,msg:'Copy the text above'})}
-});
+}
+$('cpT').addEventListener('click',()=>copyText($('cpT')));
 /* 結果カード画像：盤面＋タイトル＋点数を1枚の横長画像にまとめる */
 function resultCard(){
   const W=1200,H=630,c=document.createElement('canvas');c.width=W;c.height=H;
@@ -435,18 +449,25 @@ function resultCard(){
   g.fillStyle='#e6e4de';g.font=`800 64px ${F}`;g.fillText('Dial to Fuse',x,190);
   g.fillStyle='#fff';g.font=`800 88px ${F}`;g.fillText(String(st.score),x,320);
   g.fillStyle='#9a9ca3';g.font=`700 30px ${F}`;g.fillText('points',x+4,362);
-  g.fillStyle='#e6e4de';g.font=`700 44px ${F}`;g.fillText(`${st.steps} steps  ·  max ${maxTile()}`,x,440);
+  g.fillStyle='#e6e4de';g.font=`700 44px ${F}`;g.fillText(`${st.steps} steps`,x,440);
   if(SHARE_URL){g.fillStyle='#9a9ca3';g.font=`400 22px ${F}`;g.fillText(SHARE_URL.replace(/^https?:\/\//,''),x,560)}
   return c;
 }
-$('cpI').addEventListener('click',async()=>{
+async function copyImage(btn){
   const card=resultCard();
   try{
     if(!window.ClipboardItem||!navigator.clipboard?.write)throw new Error('no');
     await navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(r=>card.toBlob(r,'image/png'))})]);
-    flash($('cpI'),'Copied!');
+    flash(btn,'Copied!');
   }catch(e){openShot({img:card.toDataURL('image/png'),msg:'Long-press or right-click to save'})}
-});
+}
+$('cpI').addEventListener('click',()=>copyImage($('cpI')));
+/* 途中経過の共有：盤面右下のアイコンから、いつでも Share / Share Image */
+const sp=$('sharePop');
+$('shareBtn').addEventListener('click',e=>{e.stopPropagation();sp.hidden=!sp.hidden});
+$('spT').addEventListener('click',e=>{e.stopPropagation();copyText($('spT'))});
+$('spI').addEventListener('click',e=>{e.stopPropagation();copyImage($('spI'))});
+document.addEventListener('click',e=>{if(!sp.hidden&&!sp.contains(e.target))sp.hidden=true});
 /* 説明カード：タイトル脇の ? から広がって出てきて、閉じると ? へ吸い込まれる */
 const intro=$('intro'), card=$('card'), titleBtn=$('title');
 function toTitle(){
