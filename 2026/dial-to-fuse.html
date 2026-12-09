@@ -179,9 +179,10 @@ function newGame(){
 const CELLS=[['c',0],...[0,1,2,3].map(j=>['inner',j]),...[0,1,2,3,4,5,6,7].map(k=>['outer',k])];
 function spawn(){
   const e=CELLS.filter(c=>!get(c));
-  if(!e.length)return;
+  if(!e.length)return false;
   const c=e[Math.random()*e.length|0];put(c,Math.random()<.9?2:4);
   pops.push({ring:c[0],i:c[1],t:Math.max(performance.now(),animEnd),k:'s'});
+  return true;
 }
 function rotate(ring,k){
   const n=NS[ring],a=st[ring],b=Array(n).fill(0);
@@ -218,7 +219,8 @@ function tapCell(cell){
 function act(fn){
   anim=null;animEnd=0;
   if(!fn())return false;
-  st.steps++;spawn();ui();
+  /* 新しいタイルが出た手だけステップに数える（満杯での回転は数えない） */
+  if(spawn())st.steps++;ui();
   const mx=Math.max(st.c,...st.inner,...st.outer);
   if(!won&&mx>=2048){won=true;showOv('2048 達成','続けて遊べます','続ける',hideOv)}
   else if(isOver()){over=true;showOv('GAME OVER',`${st.score} points / ${st.steps} steps`);$('share').hidden=false}
@@ -421,7 +423,7 @@ window.addEventListener('keydown',e=>{
 const SAVE_KEY='dial-to-fuse.save.v1';
 const SHARE_URL='https://yagi.github.io/2026/dial-to-fuse.html';
 const maxTile=()=>Math.max(st.c,...st.inner,...st.outer);
-const resultText=()=>`Dial to Fuse\n${st.score} points / ${st.steps} steps\n#DialToFuse`+(SHARE_URL?`\n${SHARE_URL}`:'');
+const resultText=()=>`Dial to Fuse\n${st.score} points / ${st.steps} steps (max ${maxTile()})\n#DialToFuse`+(SHARE_URL?`\n${SHARE_URL}`:'');
 function flash(btn,msg){const t=btn.dataset.t||(btn.dataset.t=btn.textContent);btn.textContent=msg;setTimeout(()=>btn.textContent=t,1500)}
 function openShot({img,text,msg}){
   $('shotImg').hidden=!img;if(img)$('shotImg').src=img;
