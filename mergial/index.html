@@ -113,7 +113,7 @@ button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
   <div class="card" id="card">
     <button class="rst" id="rst" type="button">Reset</button>
     <button class="stg" id="stg" type="button" hidden aria-haspopup="true">Extra</button>
-    <div class="sharepop stgpop" id="stgPop" hidden><button class="lnk" type="button" data-s="A">Original</button><button class="lnk" type="button" data-s="B">Hook</button><button class="lnk" type="button" data-s="O">One</button></div>
+    <div class="sharepop stgpop" id="stgPop" hidden><button class="lnk" type="button" data-s="A">Original</button><button class="lnk" type="button" data-s="B">Hook</button></div>
     <p class="t" id="introT">Mergial</p>
     <ol>
       <li>リングをぐるっとダイアル</li>
@@ -190,11 +190,9 @@ const clone=s=>({c:s.c,inner:s.inner.slice(),outer:s.outer.slice(),score:s.score
    （外周 k は12時から時計回り45°ずつ、内周 j は90°ずつ） */
 const STAGES={
   A:{ob:[1,0,1,0,1,0,1,0],ib:[1,0,1,0],rad:[1,1,1,1,1,1,1,1],cen:[1,1,1,1]},
-  B:{ob:[1,0,1,0,1,0,1,1],ib:[1,0,1,0],rad:[1,1,1,1,1,1,1,0],cen:[0,1,1,1]},
-  O:{ob:[1,0,1,0,1,0,1,0],ib:[1,0,1,0],rad:[1,1,1,1,1,1,1,1],cen:[1,1,1,1],one:1}
+  B:{ob:[1,0,1,0,1,0,1,1],ib:[1,0,1,0],rad:[1,1,1,1,1,1,1,0],cen:[0,1,1,1]}
 };
-/* モード名：A=Original、B=Hook（壁違い）、O=One（Originalの壁で、1から始まる） */
-const ONE=()=>!!SG().one;
+/* モード名：A=Original、B=Hook（壁違い） */
 const SG=()=>STAGES[st&&st.stage]||STAGES.A;
 function newGame(stage){
   st={c:0,inner:Array(NI).fill(0),outer:Array(NO).fill(0),score:0,steps:0,stage:STAGES[stage]?stage:((st&&st.stage)||'A')};
@@ -206,7 +204,7 @@ const CELLS=[['c',0],...[0,1,2,3].map(j=>['inner',j]),...[0,1,2,3,4,5,6,7].map(k
 function spawn(){
   const e=CELLS.filter(c=>!get(c));
   if(!e.length)return false;
-  const c=e[Math.random()*e.length|0];put(c,(Math.random()<.9?2:4)/(ONE()?2:1));   /* One は 1 と 2 が出る */
+  const c=e[Math.random()*e.length|0];put(c,Math.random()<.9?2:4);
   pops.push({ring:c[0],i:c[1],t:Math.max(performance.now(),animEnd),k:'s'});
   return true;
 }
@@ -285,8 +283,7 @@ function hideOv(){$('ov').classList.remove('show');$('share').hidden=true;$('sha
 
 /* ---------- 描画 ---------- */
 function col(v){
-  /* One でも色の並びは同じ（1 が Original の 2 の色） */
-  const e=Math.log2(v)+(ONE()?1:0);
+  const e=Math.log2(v);
   if(!Number.isInteger(e))return {f:`hsl(${(28+e*31)%360} 10% 40%)`,t:'#f2f2f2'};
   const h=(28+e*31)%360, l=e<=2?78:Math.max(42,64-e*1.6), s=e<=2?40:72;
   return {f:`hsl(${h} ${s}% ${l}%)`,t:e<=2?'#2a2620':'#fff'};
@@ -604,7 +601,7 @@ $('rst').addEventListener('click',e=>{
   if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Really?';$('stg').hidden=false;clearTimeout(rstTimer);rstTimer=setTimeout(rstBack,3000);return}
   restart('A');
 });
-/* Extra：押すと Original / Hook / One を選ぶメニュー。開いている間は Really? を戻さない */
+/* Extra：押すと Original / Hook を選ぶメニュー。開いている間は Really? を戻さない */
 $('stg').addEventListener('click',e=>{e.stopPropagation();clearTimeout(rstTimer);$('stgPop').hidden=!$('stgPop').hidden;
   if($('stgPop').hidden)rstTimer=setTimeout(rstBack,3000)});
 $('stgPop').addEventListener('click',e=>{e.stopPropagation();const sg=e.target.dataset&&e.target.dataset.s;if(sg)restart(sg)});
