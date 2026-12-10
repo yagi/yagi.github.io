@@ -157,7 +157,7 @@ const NO=8, NI=4, TAU=Math.PI*2;
 const NS={outer:NO,inner:NI}, ST={outer:TAU/NO,inner:TAU/NI};
 const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
-let S,R,cx,cy,r0,r1,r2,DPR=1;
+let S,R,cx,cy,r0,r1,r2,DPR=1,rafId=0;
 let st, won=false, over=false, small=false;
 const vis={inner:0,outer:0}, snap={inner:null,outer:null};
 let pops=[], drag=null, anim=null, animEnd=0;
@@ -170,6 +170,7 @@ function layout(){
   cv.width=Math.round(S*d);cv.height=Math.round(S*d);cv.style.width=S+'px';cv.style.height=S+'px';
   ctx.setTransform(d,0,0,d,0,0);
   R=S/2;cx=R;cy=R;r0=R*.27;r1=R*.6;r2=R*.98;
+  requestDraw();
 }
 const clone=s=>({c:s.c,inner:s.inner.slice(),outer:s.outer.slice(),score:s.score,steps:s.steps});
 
@@ -245,6 +246,7 @@ function isOver(){
 }
 function ui(){
   $('score').textContent=st.score;$('steps').textContent=st.steps;
+  requestDraw();
 }
 function showOv(t,s,b,fn){$('ovt').textContent=t;$('ovs').textContent=s;$('ovb').hidden=!b;$('ovb').textContent=b||'';$('ovb').onclick=fn||null;$('ov').classList.add('show')}
 function hideOv(){$('ov').classList.remove('show');$('share').hidden=true}
@@ -371,8 +373,11 @@ function draw(now){
   drawMoves(now);
   pops=pops.filter(q=>now-q.t<POP);
   if(anim&&now>=animEnd)anim=null;
-  requestAnimationFrame(draw);
+  /* 動いているもの（合体・出現・回転の吸い付き）があるときだけ次のフレームを描く */
+  if(anim||pops.length||snap.inner||snap.outer)requestDraw();
 }
+/* 省電力：盤面は変化があったときだけ描き直す。止まって考えている間は描画しない */
+function requestDraw(){if(!rafId)rafId=requestAnimationFrame(t=>{rafId=0;draw(t)})}
 
 /* ---------- 入力 ---------- */
 function pt(e){const b=cv.getBoundingClientRect();const x=e.clientX-b.left,y=e.clientY-b.top;return{x,y,d:Math.hypot(x-cx,y-cy),a:Math.atan2(y-cy,x-cx)}}
@@ -391,7 +396,7 @@ cv.addEventListener('pointermove',e=>{
     if(Math.abs(tan)>Math.abs(rad)&&drag.ring){drag.mode='rot';snap[drag.ring]=null}
     else drag.mode='none';
   }
-  if(drag.mode==='rot'){let da=p.a-drag.last;if(da>Math.PI)da-=TAU;if(da<-Math.PI)da+=TAU;drag.acc+=da;drag.last=p.a;vis[drag.ring]=drag.acc}
+  if(drag.mode==='rot'){let da=p.a-drag.last;if(da>Math.PI)da-=TAU;if(da<-Math.PI)da+=TAU;drag.acc+=da;drag.last=p.a;vis[drag.ring]=drag.acc;requestDraw()}
 });
 function endDrag(){
   if(!drag)return;const d=drag;drag=null;
@@ -404,6 +409,7 @@ function endDrag(){
     const cell=d.ring==='outer'?['outer',d.k]:d.ring==='inner'?['inner',((Math.floor((d.p0.a+Math.PI/2)/ST.inner)%NI)+NI)%NI]:['c',0];
     act(()=>tapCell(cell));
   }
+  requestDraw();
 }
 cv.addEventListener('pointerup',endDrag);
 cv.addEventListener('pointercancel',endDrag);
@@ -517,7 +523,7 @@ window.addEventListener('keydown',e=>{
   const rk={ArrowLeft:['outer',-1],ArrowRight:['outer',1],ArrowDown:['inner',-1],ArrowUp:['inner',1]}[e.key];
   if(!rk)return;
   e.preventDefault();const [r,k]=rk;
-  act(()=>rotate(r,k));const from=vis[r]-k*ST[r];vis[r]=from;snap[r]={from,t:performance.now()};
+  act(()=>rotate(r,k));const from=vis[r]-k*ST[r];vis[r]=from;snap[r]={from,t:performance.now()};requestDraw();
 });
 document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>b.blur()));
 window.addEventListener('resize',layout);
@@ -537,7 +543,7 @@ function load(){
   }catch(e){return false}
 }
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-layout();if(!load())newGame();requestAnimationFrame(draw);
+layout();if(!load())newGame();requestDraw();
 }
 </script>
 </body>
