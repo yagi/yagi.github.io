@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mergial</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3CclipPath id=%22k%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2213%22/%3E%3C/clipPath%3E%3Cg clip-path=%22url%28%23k%29%22%3E%3Csvg width=%2264%22 height=%2264%22 viewBox=%2230 0 34 34%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2231%22 fill=%22%230a0a0c%22/%3E%3Cpath d=%22M33.10 3.52A28.5 28.5 0 0 1 51.36 11.08L43.93 18.52A18 18 0 0 0 33.10 14.03Z%22 fill=%22%23ddddb0%22/%3E%3Cpath d=%22M52.92 12.64A28.5 28.5 0 0 1 60.48 30.90L49.97 30.90A18 18 0 0 0 45.48 20.07Z%22 fill=%22%234ce24f%22/%3E%3Cpath d=%22M33.10 15.04A17 17 0 0 1 48.96 30.90L40.43 30.90A8.5 8.5 0 0 0 33.10 23.57Z%22 fill=%22%233ed8e0%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%227%22 fill=%22%23da23c4%22/%3E%3Cg stroke=%22%238a8e99%22 stroke-width=%222.4%22 stroke-linecap=%22round%22%3E%3Cline x1=%2232%22 y1=%222.5%22 x2=%2232%22 y2=%2223.8%22/%3E%3Cline x1=%2249.8%22 y1=%2232%22 x2=%2261.5%22 y2=%2232%22/%3E%3C/g%3E%3C/svg%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 小さな玩具デバイスの試作機。静かで手触り重視
+   IDEA: 金庫のダイヤル錠を埋め込んだ丸い表示端末
+   PICTURE: 黒いベゼルに収まった円形画面そのもの
+   COLOUR and TYPE: 夜の筐体色 + タイルだけが色を持つ / M PLUS 1p
+   LAYOUT: 上に小さな見出しとスコア、中央に画面、下に操作説明 */
+/* light-dark() 非対応のブラウザでも背景色が抜けないよう、変数は明暗それぞれ直接指定する */
+:root{color-scheme:light dark;--bg:#e9e6df;--ink:#1c1d21;--sub:#5d5f66;--case:#26272c;--btn:#fff;--line:#cfcbc2}
+@media (prefers-color-scheme:dark){:root{--bg:#2f3037;--ink:#ebe9e3;--sub:#abadb4;--case:#16161a;--btn:#3a3c44;--line:#4b4d56}}
+:root[data-theme=light]{color-scheme:light;--bg:#e9e6df;--ink:#1c1d21;--sub:#5d5f66;--case:#26272c;--btn:#fff;--line:#cfcbc2}
+:root[data-theme=dark]{color-scheme:dark;--bg:#2f3037;--ink:#ebe9e3;--sub:#abadb4;--case:#16161a;--btn:#3a3c44;--line:#4b4d56}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "M PLUS 1p",system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{max-width:560px;margin:0 auto;padding:20px 16px 8px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font-size:32px;line-height:1.05;margin:0;font-weight:800}
+h1{display:flex;align-items:center;gap:10px}
+.help-btn{font:700 22px/1 "M PLUS 1p",system-ui,sans-serif;min-height:0;padding:0 2px;border:0;border-radius:0;background:transparent;color:var(--sub);cursor:pointer;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;position:relative}
+.help-btn::after{content:"";position:absolute;inset:-9px}
+.help-btn:hover{color:var(--ink)}
+.help-btn.ping{animation:ping .6s ease-out}
+@keyframes ping{0%{transform:scale(1)}35%{transform:scale(1.08)}100%{transform:scale(1)}}
+.scores{display:flex;gap:10px}
+.sc{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;color:var(--sub);font-variant-numeric:tabular-nums}
+.sc b{font-size:20px;font-weight:700}
+.sc span{font-size:14px}
+</style>
+<header class="top">
+  <h1>Mergial <button id="title" class="help-btn" type="button" aria-label="遊び方">?</button></h1>
+  <div class="scores">
+    <div class="hr">
+      <div class="sc"><b id="score" aria-label="points">0</b><span id="steps" aria-label="steps">0</span></div>
+    <div class="sharewrap">
+      <div class="sharepop" id="sharePop" hidden><button class="lnk" id="spT" type="button">Copy Text</button><button class="lnk" id="spI" type="button">Copy Image</button><button class="lnk" id="spS" type="button">Save Image As...</button></div>
+      <button class="sharebtn" id="shareBtn" type="button" aria-label="途中経過を共有"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+    </div>
+    </div>
+  </div>
+</header>
+
+<style>
+.stage{display:flex;justify-content:center;padding:12px 16px}
+.hr{display:flex;align-items:center;gap:4px}
+.sharewrap{position:relative;z-index:5}
+.sharebtn{width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;background:transparent;color:var(--sub);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sharebtn:hover{color:var(--ink)}
+.sharepop{position:absolute;right:0;top:46px;display:flex;flex-direction:column;align-items:flex-end;gap:2px;background:var(--btn);border:1px solid var(--line);border-radius:10px;padding:6px 12px;box-shadow:0 8px 24px rgba(0,0,0,.2);white-space:nowrap}
+.sharepop[hidden]{display:none}
+.sharepop .lnk{color:var(--ink);text-shadow:none}
+.case{position:relative;border-radius:50%;padding:16px;background:var(--case);box-shadow:0 0 0 2px #3a3c43,0 18px 40px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.08)}
+canvas{display:block;border-radius:50%;touch-action:none;cursor:grab;background:#050507}
+canvas:active{cursor:grabbing}
+.ov{position:absolute;inset:16px;border-radius:50%;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(5,5,8,.5);color:#fff;text-align:center;padding:20px;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 12px rgba(0,0,0,.6)}
+.ov.show{display:flex}
+.ov p{margin:0;font-size:24px;font-weight:800;letter-spacing:.04em}
+.ov small{font-size:18px;font-weight:700;color:#eee;font-variant-numeric:tabular-nums}
+.share{display:flex;gap:14px;margin-top:2px;position:relative}
+/* GAME OVER の Share から出る3択：Share の真下に出す */
+#sharePop2{top:40px;right:auto;left:50%;transform:translateX(-50%);align-items:center;z-index:3}
+.ov .sharepop .lnk{color:var(--ink);text-shadow:none}
+.share[hidden]{display:none}
+.lnk,.ov .lnk{background:none;border:0;border-radius:0;min-height:36px;padding:0 2px;color:#fff;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer;text-shadow:inherit}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--btn);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
+.ov button{background:#fff;color:#111;border:0}
+</style>
+<main>
+  <div class="stage">
+    <div class="case" id="case">
+      <canvas id="cv" aria-label="Mergialの盤面"></canvas>
+      <div class="ov" id="ov"><p id="ovt"></p><small id="ovs"></small><button id="ovb"></button><div class="share" id="share" hidden><button class="lnk" id="cpSh" type="button" aria-haspopup="true">Share</button><div class="sharepop" id="sharePop2" hidden><button class="lnk" id="cpT" type="button">Copy Text</button><button class="lnk" id="cpI" type="button">Copy Image</button><button class="lnk" id="cpS" type="button">Save Image As...</button></div></div></div>
+    </div>
+  </div>
+</main>
+
+<style>
+.intro{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,8,12,.55);transition:background .45s}
+.intro.hide{background:transparent;pointer-events:none}
+.intro[hidden]{display:none}
+.card{max-width:380px;background:var(--btn);color:var(--ink);border-radius:18px;padding:22px 24px 18px;box-shadow:0 20px 50px rgba(0,0,0,.35);transition:transform .45s cubic-bezier(.55,0,.8,.2),opacity .45s;cursor:pointer}
+.card .t{margin:14px 0 10px;font-size:min(24px,6.6vw);line-height:1.3;font-weight:800;white-space:nowrap}
+.card ol{margin:0;padding-left:1.3em;font-size:16px;line-height:1.6}
+.card li{margin:4px 0}
+/* 説明文は文字を選べるようにする（ページ全体は選択禁止のまま） */
+.card .t,.card ol{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.card{position:relative}
+.card .go{margin:14px 0 0;text-align:center;font-size:14px;color:var(--sub)}
+.card .rst{position:absolute;top:10px;right:14px;background:none;border:0;border-radius:0;min-height:32px;padding:0 2px;font-size:12px;font-weight:700;color:var(--sub);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.card .rst.arm{color:#d23c3c}
+.card .stg{position:absolute;bottom:10px;right:14px;background:none;border:0;border-radius:0;min-height:32px;padding:0 2px;font-size:12px;font-weight:700;color:var(--sub);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.card .stg[hidden]{display:none}
+</style>
+<div class="intro" id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="introT">
+  <div class="card" id="card">
+    <button class="rst" id="rst" type="button">Reset</button>
+    <button class="stg" id="stg" type="button" hidden>Extra Stage</button>
+    <p class="t" id="introT">Mergial</p>
+    <ol>
+      <li>リングをぐるっとダイアル</li>
+      <li>同じ数字を隣りあわせる</li>
+      <li>タップすると合体</li>
+      <li>壁があるとくっつかない</li>
+      <li>いちばん大きな数字を作ろう</li>
+    </ol>
+    <p class="go">Close</p>
+  </div>
+</div>
+
+<style>
+.shot{position:fixed;inset:0;z-index:11;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;background:rgba(8,8,12,.75);color:#fff;text-align:center}
+.shot[hidden]{display:none}
+.shot img{max-width:min(92vw,600px);max-height:70vh;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.shot img{-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.shot textarea{-webkit-user-select:text;user-select:text;width:min(92vw,420px);height:7.5em;font:15px/1.5 system-ui,sans-serif;border-radius:10px;border:0;padding:10px}
+.shot p{margin:0;font-size:14px;color:#ddd}
+</style>
+<div class="shot" id="shot" hidden role="dialog" aria-modal="true" aria-label="プレイ結果">
+  <img id="shotImg" alt="プレイ結果の画像" hidden>
+  <textarea id="shotTxt" readonly hidden></textarea>
+  <p id="shotMsg"></p>
+  <button class="lnk" id="shotX" type="button" style="color:#fff">Close</button>
+</div>
+
+<style>
+.help{max-width:560px;margin:8px auto 40px;padding:0 16px;font-size:15px;color:var(--sub)}
+.help .lead{font-size:17px;color:var(--ink);margin:12px 0 6px;text-align:center}
+.help details{margin-top:14px}
+.help summary{cursor:pointer;color:var(--ink);padding:10px 0}
+.help details ul{margin-top:4px}
+.help ul{margin:0;padding-left:1.2em}
+kbd{font:13px/1 ui-monospace,monospace;border:1px solid var(--line);border-radius:4px;padding:2px 5px;background:var(--btn);color:var(--ink)}
+</style>
+<section class="help">
+  <!-- キーボード操作の説明（キー操作は無効化中）
+  <details>
+    <summary>キーボードで遊ぶ</summary>
+    <ul>
+      <li><kbd>←</kbd><kbd>→</kbd> 外周を回す、<kbd>↑</kbd><kbd>↓</kbd> 内周を回す</li>
+      <li>キーボードの4×4の格子が盤面に対応：外周は <kbd>2</kbd><kbd>3</kbd><kbd>R</kbd><kbd>F</kbd><kbd>C</kbd><kbd>X</kbd><kbd>A</kbd><kbd>Q</kbd>、内周は <kbd>W</kbd><kbd>E</kbd><kbd>D</kbd><kbd>S</kbd>、中心は <kbd>Space</kbd></li>
+      <li><kbd>Backspace</kbd> で1手戻す</li>
+    </ul>
+  </details>
+  -->
+</section>
+
+<script>
+{
+const NO=8, NI=4, TAU=Math.PI*2;
+const NS={outer:NO,inner:NI}, ST={outer:TAU/NO,inner:TAU/NI};
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+let S,R,cx,cy,r0,r1,r2,DPR=1,rafId=0;
+let st, won=false, over=false, small=false;
+const vis={inner:0,outer:0}, snap={inner:null,outer:null};
+let pops=[], drag=null, anim=null, animEnd=0;
+const SLIDE=150, POP=220;
+
+function layout(){
+  const avail=Math.min(window.innerWidth-56,window.innerHeight-200,460);
+  S=small?240:Math.max(240,Math.floor(avail));
+  const d=window.devicePixelRatio||1;DPR=d;
+  cv.width=Math.round(S*d);cv.height=Math.round(S*d);cv.style.width=S+'px';cv.style.height=S+'px';
+  ctx.setTransform(d,0,0,d,0,0);
+  R=S/2;cx=R;cy=R;r0=R*.27;r1=R*.6;r2=R*.98;
+  requestDraw();
+}
+const clone=s=>({c:s.c,inner:s.inner.slice(),outer:s.outer.slice(),score:s.score,steps:s.steps,stage:s.stage});
+/* ステージ＝壁の配置。1が「つながる（壁なし）」、0が「壁あり」。位置は盤面に固定で、タイルはその上を回る
+   ob[k]: 外周 k と k+1 の境目 / ib[j]: 内周 j と j+1 の境目 / rad[k]: 外周 k と内周 k>>1 の境目 / cen[j]: 中心と内周 j の境目
+   （外周 k は12時から時計回り45°ずつ、内周 j は90°ずつ） */
+const STAGES={
+  A:{ob:[1,0,1,0,1,0,1,0],ib:[1,0,1,0],rad:[1,1,1,1,1,1,1,1],cen:[1,1,1,1]},
+  B:{ob:[1,0,1,0,1,0,1,1],ib:[1,0,1,0],rad:[1,1,1,1,1,1,1,0],cen:[0,1,1,1]}
+};
+const SG=()=>STAGES[st&&st.stage]||STAGES.A;
+function newGame(stage){
+  st={c:0,inner:Array(NI).fill(0),outer:Array(NO).fill(0),score:0,steps:0,stage:STAGES[stage]?stage:((st&&st.stage)||'A')};
+  won=false;over=false;pops=[];anim=null;animEnd=0;
+  spawn();spawn();hideOv();ui();
+}
+/* タイルは合体と回転でしか動かないので、新しいタイルは盤面全体の空きマスにランダムで出す */
+const CELLS=[['c',0],...[0,1,2,3].map(j=>['inner',j]),...[0,1,2,3,4,5,6,7].map(k=>['outer',k])];
+function spawn(){
+  const e=CELLS.filter(c=>!get(c));
+  if(!e.length)return false;
+  const c=e[Math.random()*e.length|0];put(c,Math.random()<.9?2:4);
+  pops.push({ring:c[0],i:c[1],t:Math.max(performance.now(),animEnd),k:'s'});
+  return true;
+}
+function rotate(ring,k){
+  const n=NS[ring],a=st[ring],b=Array(n).fill(0);
+  for(let i=0;i<n;i++)b[((i+k)%n+n)%n]=a[i];
+  if(a.every((v,i)=>v===b[i]))return false;
+  st[ring]=b;return true;
+}
+const get=([r,i])=>r==='c'?st.c:st[r][i];
+const put=([r,i],v)=>{if(r==='c')st.c=v;else st[r][i]=v};
+/* 合体できる隣り合い（外周ペア・内周ペア・内周と外周・中心と内周）でつながった、同じ数字のかたまり */
+function nbr([r,i]){
+  const g=SG(),n=[];
+  if(r==='c'){for(let j=0;j<NI;j++)if(g.cen[j])n.push(['inner',j]);return n}
+  if(r==='inner'){
+    if(g.cen[i])n.push(['c',0]);
+    if(g.ib[i])n.push(['inner',(i+1)%NI]);
+    if(g.ib[(i+NI-1)%NI])n.push(['inner',(i+NI-1)%NI]);
+    for(const k of [2*i,2*i+1])if(g.rad[k])n.push(['outer',k]);
+    return n;
+  }
+  if(g.ob[i])n.push(['outer',(i+1)%NO]);
+  if(g.ob[(i+NO-1)%NO])n.push(['outer',(i+NO-1)%NO]);
+  if(g.rad[i])n.push(['inner',i>>1]);
+  return n;
+}
+function comp(start){
+  const v=get(start), seen=new Set([start.join()]), q=[start], res=[];
+  while(q.length){const c=q.shift();res.push(c);
+    for(const n of nbr(c)){const k=n.join();if(!seen.has(k)&&get(n)===v){seen.add(k);q.push(n)}}}
+  return res;
+}
+/* タップ：つながった同じ数字が2枚以上あれば、タップしたマスへ全部集めて合計値にする */
+function tapCell(cell){
+  if(!get(cell))return false;
+  const C=comp(cell);
+  if(C.length<2)return false;
+  const v=get(cell), K=cell.join(), others=C.filter(c=>c.join()!==K), all=[cell,...others];
+  others.forEach(c=>put(c,0));put(cell,v*C.length);st.score+=v*C.length;
+  const now=performance.now();
+  anim={t0:now,cells:all,moves:all.map((c,i)=>({src:i,dst:0,v}))};animEnd=now+SLIDE;
+  pops.push({ring:cell[0],i:cell[1],t:animEnd,k:'m'});
+  return true;
+}
+function act(fn){
+  anim=null;animEnd=0;
+  if(!fn())return false;
+  /* 新しいタイルが出た手だけステップに数える（満杯での回転は数えない） */
+  if(spawn())st.steps++;ui();
+  const mx=Math.max(st.c,...st.inner,...st.outer);
+  if(!won&&mx>=2048){won=true;showOv('2048 達成','続けて遊べます','続ける',hideOv)}
+  else if(isOver()){over=true;showOv('GAME OVER',`${st.score} points / ${st.steps} steps`);$('share').hidden=false}
+  save();
+  return true;
+}
+/* 盤面が埋まっていても、回転で作れる並びのどこかで合体できれば続行 */
+function isOver(){
+  const o=st.outer,n=st.inner;
+  if(!st.c||n.includes(0)||o.includes(0)){
+    /* 空きがあっても、回しても何も変わらず合体もできなければ終了 */
+    const moves=r=>st[r].some((v,i,a)=>v!==a[(i+1)%a.length]);
+    return !moves('outer')&&!moves('inner')&&!CELLS.some(c=>get(c)&&comp(c).length>1);
+  }
+  if(n.includes(st.c))return false;
+  if(n.some(v=>o.includes(v)))return false;
+  if(n.some((v,i)=>v===n[(i+1)%NI]))return false;
+  return !o.some((v,i)=>v===o[(i+1)%NO]);
+}
+function ui(){
+  $('score').textContent=st.score;$('steps').textContent=st.steps;
+  requestDraw();
+}
+function showOv(t,s,b,fn){$('ovt').textContent=t;$('ovs').textContent=s;$('ovb').hidden=!b;$('ovb').textContent=b||'';$('ovb').onclick=fn||null;$('ov').classList.add('show')}
+function hideOv(){$('ov').classList.remove('show');$('share').hidden=true;$('sharePop2').hidden=true}
+
+/* ---------- 描画 ---------- */
+function col(v){
+  const e=Math.log2(v);
+  if(!Number.isInteger(e))return {f:`hsl(${(28+e*31)%360} 10% 40%)`,t:'#f2f2f2'};
+  const h=(28+e*31)%360, l=e<=2?78:Math.max(42,64-e*1.6), s=e<=2?40:72;
+  return {f:`hsl(${h} ${s}% ${l}%)`,t:e<=2?'#2a2620':'#fff'};
+}
+function wedge(ri,ro,a0,a1,pad){
+  const po=pad/ro, pi=pad/Math.max(ri,1);
+  ctx.beginPath();
+  ctx.arc(cx,cy,ro-pad/2,a0+po,a1-po);
+  ctx.arc(cx,cy,ri+pad/2,a1-pi,a0+pi,true);
+  ctx.closePath();
+}
+/* 拡大率と、合体直後の白い光の強さ */
+function popF(ring,i,now){
+  for(const p of pops){if(p.ring!==ring||p.i!==i)continue;
+    const t=(now-p.t)/POP; if(t>=1)continue;
+    if(t<0)return p.k==='s'?{f:0,fl:0}:{f:1,fl:0};
+    return p.k==='s'?{f:.35+.65*t,fl:0}:{f:1+.2*Math.sin(t*Math.PI),fl:.6*(1-t)};}
+  return {f:1,fl:0};
+}
+const hidden=(ring,i,now)=>anim&&now<animEnd&&anim.cells.some(c=>c[0]===ring&&c[1]===i);
+/* セルの形（内径・外径・中心角・半角）と文字位置。中心は円として扱う */
+function geom(cell,toward){
+  const [r,i]=cell;
+  if(r==='c')return{ri:0,ro:r0,a:toward,ha:Math.PI,lx:cx,ly:cy,fs:R*.17};
+  const a=(r==='outer'?angO(i):angI(i))+vis[r], ri=r==='outer'?r1:r0, ro=r==='outer'?r2:r1, m=(ri+ro)/2;
+  return{ri,ro,a,ha:ST[r]/2,lx:cx+Math.cos(a)*m,ly:cy+Math.sin(a)*m,fs:R*(r==='outer'?.13:.14)};
+}
+/* 合体できる隣り合い（外周ペア・内周と外周・中心と内周）は、区切りを同じ色で埋めてつなげて見せる */
+function bridges(now){
+  if(anim&&now<animEnd)return;
+  const pad=Math.max(2,R*.022), ok=(r,i)=>popF(r,i,now).f===1;
+  const paint=v=>{ctx.fillStyle=col(v).f;ctx.fill()};
+  const strip=(ri,ro,a0,a1)=>{ctx.beginPath();ctx.arc(cx,cy,ro,a0,a1);ctx.arc(cx,cy,ri,a1,a0,true);ctx.closePath()};
+  const O=st.outer,I=st.inner,g=SG();
+  if(vis.outer===0)for(let k=0;k<NO;k++){
+    if(!g.ob[k])continue;const k1=(k+1)%NO,a=O[k];
+    if(!a||a!==O[k1]||!ok('outer',k)||!ok('outer',k1))continue;
+    const j=k>>1,deep=j===k1>>1&&g.rad[k]&&g.rad[k1]&&I[j]===a&&vis.inner===0;
+    const ang=-Math.PI/2+(k+1)*ST.outer, ro=r2-pad/2, ri=deep?r1-pad/2-1:r1+pad/2, dO=(pad+2)/ro, dI=(pad+2)/(r1+pad/2);
+    ctx.beginPath();ctx.arc(cx,cy,ro,ang-dO,ang+dO);ctx.arc(cx,cy,ri,ang+dI,ang-dI,true);ctx.closePath();
+    paint(a,r1,r2);
+  }
+  if(vis.inner===0)for(let j=0;j<NI;j++){
+    if(!g.ib[j])continue;const j1=(j+1)%NI,a=I[j];
+    if(!a||a!==I[j1]||!ok('inner',j)||!ok('inner',j1))continue;
+    const deep=g.cen[j]&&g.cen[j1]&&st.c===a;
+    const ang=-Math.PI/2+(j+1)*ST.inner, ro=r1-pad/2, ri=deep?r0-pad-1:r0+pad/2, dO=(pad+2)/ro, dI=(pad+2)/(r0+pad/2);
+    ctx.beginPath();ctx.arc(cx,cy,ro,ang-dO,ang+dO);ctx.arc(cx,cy,ri,ang+dI,ang-dI,true);ctx.closePath();
+    paint(a,r0,r1);
+  }
+  if(vis.outer===0&&vis.inner===0)for(let k=0;k<NO;k++){
+    const v=O[k];if(!g.rad[k]||!v||v!==I[k>>1]||!ok('outer',k)||!ok('inner',k>>1))continue;
+    const a=angO(k),h=ST.outer/2-pad/r1;
+    strip(r1-pad/2-1,r1+pad/2+1,a-h,a+h);paint(v,r1-pad,r1+pad);
+  }
+  if(vis.inner===0&&st.c&&ok('c',0))for(let j=0;j<NI;j++){
+    if(!g.cen[j]||I[j]!==st.c||!ok('inner',j))continue;
+    const a=angI(j),h=ST.inner/2-pad/r0;
+    strip(r0-pad-1,r0+pad/2+1,a-h,a+h);paint(st.c,r0-pad,r0+pad);
+  }
+}
+function drawMoves(now){
+  if(!anim||now>=animEnd)return;
+  const t=Math.min(1,(now-anim.t0)/SLIDE), e=1-(1-t)**3, pad=Math.max(2,R*.022), L=(a,b)=>a+(b-a)*e;
+  const cells=anim.cells, base=geom(cells[1],0).a;
+  for(const m of anim.moves){
+    const A=geom(cells[m.src],base), B=geom(cells[m.dst],base), c=col(m.v);
+    const ri=L(A.ri,B.ri), ro=L(A.ro,B.ro), a=L(A.a,B.a), ha=L(A.ha,B.ha);
+    if(ha>Math.PI*.98){ctx.beginPath();ctx.arc(cx,cy,ro-pad,0,TAU)}else wedge(ri,ro,a-ha,a+ha,pad);
+    ctx.fillStyle=c.f;ctx.globalAlpha=m.src===m.dst?1:.95;ctx.fill();ctx.globalAlpha=1;
+    label(m.v,L(A.lx,B.lx),L(A.ly,B.ly),L(A.fs,B.fs),c.t);
+  }
+}
+function label(v,x,y,size,c){
+  const txt=String(v);
+  const f=size*(txt.length>=4?.66:txt.length===3?.8:1);
+  ctx.fillStyle=c;ctx.font=`800 ${f}px "M PLUS 1p",system-ui,sans-serif`;
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,x,y+f*.04);
+}
+const angO=k=>-Math.PI/2+(k+.5)*ST.outer, angI=j=>-Math.PI/2+(j+.5)*ST.inner;
+function drawRing(ring,ri,ro,now){
+  const off=vis[ring], pad=Math.max(2,R*.022), arr=st[ring], step=ST[ring];
+  for(let i=0;i<arr.length;i++){
+    const am=-Math.PI/2+(i+.5)*step+off, hid=hidden(ring,i,now), v=hid?0:arr[i];
+    const p=v?popF(ring,i,now):{f:1,fl:0}, show=v&&p.f>0, f=show?p.f:1, mid=(ri+ro)/2, hw=(ro-ri)/2*f, ha=step/2*f;
+    wedge(mid-hw,mid+hw,am-ha,am+ha,pad);
+    if(show){const c=col(v);ctx.fillStyle=c.f;ctx.fill();
+      if(p.fl){ctx.fillStyle=`rgba(255,255,255,${p.fl})`;ctx.fill()}
+      label(v,cx+Math.cos(am)*mid,cy+Math.sin(am)*mid,R*(ring==='outer'?.13:.14),c.t);
+    }else{ctx.fillStyle='#16171c';ctx.fill()}
+  }
+}
+function draw(now){
+  /* 描画の倍率を毎フレーム設定し直す。スマホでアプリを裏に回すとキャンバスの描画状態が初期化され、
+     倍率が外れて盤面が左上に小さく描かれることがあるため。画面の倍率自体が変わっていたら作り直す */
+  if((window.devicePixelRatio||1)!==DPR||cv.width!==Math.round(S*DPR))layout();
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.clearRect(0,0,S,S);
+  const g=ctx.createRadialGradient(cx,cy,0,cx,cy,R);g.addColorStop(0,'#1b1c22');g.addColorStop(1,'#08080b');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.fill();
+  for(const ring of ['inner','outer']){const sn=snap[ring];
+    if(sn){const t=Math.min(1,(now-sn.t)/160);vis[ring]=sn.from*(1-(1-(1-t)**3));if(t>=1){vis[ring]=0;snap[ring]=null}}}
+  drawRing('outer',r1,r2,now);
+  drawRing('inner',r0,r1,now);
+  /* 越えられない壁（ペアの境目）は、明るい灰色の盛り上がった棒で描く。
+     数字が違うだけの境目は、暗い細い溝のまま */
+  const wall=(a,ra,rb)=>{const x0=cx+Math.cos(a)*ra,y0=cy+Math.sin(a)*ra,x1=cx+Math.cos(a)*rb,y1=cy+Math.sin(a)*rb,W=Math.max(4,R*.04);
+    ctx.lineCap='round';
+    for(const [w,c] of [[W+2,'#1d1f24'],[W,'#5f636e'],[Math.max(1,W*.25),'#9a9eaa']]){ctx.lineWidth=w;ctx.strokeStyle=c;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke()}};
+  /* リング方向の壁（外周と内周の間・内周と中心の間）は円弧の棒で描く */
+  const wallArc=(r,a0,a1)=>{const W=Math.max(4,R*.04),e=(W*.9)/r;
+    ctx.lineCap='round';
+    for(const [w,c] of [[W+2,'#1d1f24'],[W,'#5f636e'],[Math.max(1,W*.25),'#9a9eaa']]){ctx.lineWidth=w;ctx.strokeStyle=c;ctx.beginPath();ctx.arc(cx,cy,r,a0+e,a1-e);ctx.stroke()}};
+  const sg=SG();
+  for(let k=0;k<NO;k++)if(!sg.ob[k])wall(-Math.PI/2+(k+1)*ST.outer,r1,r2+R*.01);
+  for(let j=0;j<NI;j++)if(!sg.ib[j])wall(-Math.PI/2+(j+1)*ST.inner,r0+R*.01,r1);
+  for(let k=0;k<NO;k++)if(!sg.rad[k])wallArc(r1,-Math.PI/2+k*ST.outer,-Math.PI/2+(k+1)*ST.outer);
+  for(let j=0;j<NI;j++)if(!sg.cen[j])wallArc(r0,-Math.PI/2+j*ST.inner,-Math.PI/2+(j+1)*ST.inner);
+  const cv0=hidden('c',0,now)?0:st.c, p=cv0?popF('c',0,now):{f:1,fl:0}, show=cv0&&p.f>0;
+  ctx.beginPath();ctx.arc(cx,cy,(r0-Math.max(2,R*.022))*(show?p.f:1),0,TAU);
+  if(show){const c=col(cv0);ctx.fillStyle=c.f;ctx.fill();
+    if(p.fl){ctx.fillStyle=`rgba(255,255,255,${p.fl})`;ctx.fill()}
+    label(cv0,cx,cy,R*.17,c.t)}
+  else{ctx.fillStyle='#16171c';ctx.fill()}
+  bridges(now);
+  drawMoves(now);
+  pops=pops.filter(q=>now-q.t<POP);
+  if(anim&&now>=animEnd)anim=null;
+  /* 動いているもの（合体・出現・回転の吸い付き）があるときだけ次のフレームを描く */
+  if(anim||pops.length||snap.inner||snap.outer)requestDraw();
+}
+/* 省電力：盤面は変化があったときだけ描き直す。止まって考えている間は描画しない */
+function requestDraw(){if(!rafId)rafId=requestAnimationFrame(t=>{rafId=0;draw(t)})}
+
+/* ---------- 入力 ---------- */
+function pt(e){const b=cv.getBoundingClientRect();const x=e.clientX-b.left,y=e.clientY-b.top;return{x,y,d:Math.hypot(x-cx,y-cy),a:Math.atan2(y-cy,x-cx)}}
+const outAt=a=>((Math.floor((a+Math.PI/2)/ST.outer)%NO)+NO)%NO;
+cv.addEventListener('pointerdown',e=>{
+  if($('ov').classList.contains('show'))return;
+  const p=pt(e);if(p.d>R)return;
+  drag={p0:p,mode:null,ring:p.d<r0?null:p.d<r1?'inner':'outer',last:p.a,acc:0,k:outAt(p.a)};
+  cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointermove',e=>{
+  if(!drag)return;const p=pt(e),p0=drag.p0,dx=p.x-p0.x,dy=p.y-p0.y;
+  if(!drag.mode&&Math.hypot(dx,dy)>8){
+    if(p0.d<4){drag.mode='none';return}
+    const ux=(p0.x-cx)/p0.d,uy=(p0.y-cy)/p0.d,rad=dx*ux+dy*uy,tan=-dx*uy+dy*ux;
+    if(Math.abs(tan)>Math.abs(rad)&&drag.ring){drag.mode='rot';snap[drag.ring]=null}
+    else drag.mode='none';
+  }
+  if(drag.mode==='rot'){let da=p.a-drag.last;if(da>Math.PI)da-=TAU;if(da<-Math.PI)da+=TAU;drag.acc+=da;drag.last=p.a;vis[drag.ring]=drag.acc;requestDraw()}
+});
+function endDrag(){
+  if(!drag)return;const d=drag;drag=null;
+  if(d.mode==='rot'){
+    const step=ST[d.ring],k=Math.round(d.acc/step);let rest=d.acc;
+    /* 回しても並びが変わらない（全部同じ数字・空）ときも、手数は数えずに見た目だけ回った位置で止める */
+    if(k%NS[d.ring]!==0){act(()=>rotate(d.ring,k));rest=d.acc-k*step}
+    vis[d.ring]=rest;snap[d.ring]={from:rest,t:performance.now()};
+  }else if(!d.mode){
+    const cell=d.ring==='outer'?['outer',d.k]:d.ring==='inner'?['inner',((Math.floor((d.p0.a+Math.PI/2)/ST.inner)%NI)+NI)%NI]:['c',0];
+    act(()=>tapCell(cell));
+  }
+  requestDraw();
+}
+cv.addEventListener('pointerup',endDrag);
+cv.addEventListener('pointercancel',endDrag);
+/* キーボード操作は連打を招くので無効化（残しておく）
+( キーボードの4×4の格子を盤面に見立てる：内側の w e s d が内周、まわりの8キーが外周、スペースが中心
+   1 2 3 4
+   q w e r
+   a s d f
+   z x c v   （四隅の 1 4 v z は外周ペアの真ん中なので未割り当て） )
+const TAPKEY={Digit3:['outer',0],KeyR:['outer',1],KeyF:['outer',2],KeyC:['outer',3],KeyX:['outer',4],KeyA:['outer',5],KeyQ:['outer',6],Digit2:['outer',7],
+  KeyE:['inner',0],KeyD:['inner',1],KeyS:['inner',2],KeyW:['inner',3],Space:['c',0]};
+window.addEventListener('keydown',e=>{
+  if($('ov').classList.contains('show'))return;
+  const rk={ArrowLeft:['outer',-1],ArrowRight:['outer',1],ArrowDown:['inner',-1],ArrowUp:['inner',1]}[e.key];
+  if(rk){e.preventDefault();const [r,k]=rk;
+    ( 回した後の並びを、回す前の見た目の位置から滑らかに回し込む )
+    if(act(()=>rotate(r,k))){const from=vis[r]-k*ST[r];vis[r]=from;snap[r]={from,t:performance.now()}}}
+  else if(TAPKEY[e.code]){e.preventDefault();act(()=>tapCell(TAPKEY[e.code]))}
+});
+*/
+
+
+/* ---------- プレイ結果の共有（文面コピー・画像コピー） ---------- */
+const SAVE_KEY='mergial.save.v1';
+/* 旧名（Dial to Fuse）時代の保存データ。見つかったら新しいキーへ1回だけ移す */
+const OLD_SAVE_KEY='dial-to-fuse.save.v1';
+const SHARE_URL='https://yagi.github.io/mergial';
+const maxTile=()=>Math.max(st.c,...st.inner,...st.outer);
+const resultText=()=>`Mergial\n${st.score} points / ${st.steps} steps (max ${maxTile()})\n#Mergial`+(SHARE_URL?`\n${SHARE_URL}`:'');
+function flash(btn,msg){const t=btn.dataset.t||(btn.dataset.t=btn.textContent);btn.textContent=msg;setTimeout(()=>btn.textContent=t,1500)}
+function openShot({img,text,msg}){
+  $('shotImg').hidden=!img;if(img)$('shotImg').src=img;
+  $('shotTxt').hidden=!text;if(text){$('shotTxt').value=text}
+  $('shotMsg').textContent=msg;$('shot').hidden=false;
+  if(text){$('shotTxt').focus();$('shotTxt').select()}
+}
+$('shotX').addEventListener('click',()=>{$('shot').hidden=true});
+async function copyText(btn){
+  const t=resultText();
+  try{await navigator.clipboard.writeText(t);flash(btn,'Copied!')}
+  catch(e){openShot({text:t,msg:'Copy the text above'})}
+}
+$('cpT').addEventListener('click',e=>{e.stopPropagation();copyText($('cpT'))});
+/* 結果カード画像：盤面＋タイトル＋点数を1枚の横長画像にまとめる */
+function resultCard(){
+  const W=1200,H=630,c=document.createElement('canvas');c.width=W;c.height=H;
+  const g=c.getContext('2d'),F='"M PLUS 1p",system-ui,sans-serif';
+  g.fillStyle='#111216';g.fillRect(0,0,W,H);
+  const B=540,bx=50,by=(H-B)/2;
+  g.fillStyle='#0a0a0c';g.beginPath();g.arc(bx+B/2,by+B/2,B/2+14,0,Math.PI*2);g.fill();
+  g.strokeStyle='#3a3c43';g.lineWidth=3;g.stroke();
+  g.drawImage(cv,bx,by,B,B);
+  const x=660;g.textBaseline='alphabetic';
+  g.fillStyle='#e6e4de';g.font=`800 64px ${F}`;g.fillText('Mergial',x,190);
+  /* 終了時か途中かを示すラベル */
+  if(over){g.fillStyle='#9a9ca3';g.font=`700 28px ${F}`;g.fillText('GAME OVER',x+2,238)}
+  else{g.fillStyle='#9a9ca3';g.font=`700 28px ${F}`;g.fillText('IN PROGRESS',x+2,238)}
+  /* 数字の右に単位を並べる（数字の大きさはそのまま、単位は30px） */
+  const num=(v,font,color,label,lf,gap,y)=>{g.fillStyle=color;g.font=font;g.fillText(v,x,y);const w=g.measureText(v).width;
+    g.fillStyle='#9a9ca3';g.font=`700 ${lf}px ${F}`;g.fillText(label,x+w+gap,y)};
+  num(String(st.score),`800 88px ${F}`,'#fff','points',30,9,350);
+  num(String(st.steps),`700 44px ${F}`,'#e6e4de','steps',22,7,425);
+  if(SHARE_URL){g.fillStyle='#9a9ca3';g.font=`400 22px ${F}`;g.fillText(SHARE_URL.replace(/^https?:\/\//,''),x,520)}
+  return c;
+}
+async function copyImage(btn){
+  const card=resultCard();
+  try{
+    if(!window.ClipboardItem||!navigator.clipboard?.write)throw new Error('no');
+    await navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(r=>card.toBlob(r,'image/png'))})]);
+    flash(btn,'Copied!');
+  }catch(e){openShot({img:card.toDataURL('image/png'),msg:'Long-press or right-click to save'})}
+}
+$('cpI').addEventListener('click',e=>{e.stopPropagation();copyImage($('cpI'))});
+/* 画像を保存：スマホは共有シートから「画像を保存」、PCはPNGをダウンロード。どちらも無理なら長押し保存の画面 */
+async function saveImage(btn){
+  const card=resultCard(),name=`mergial-${st.score}.png`;
+  try{
+    const blob=await new Promise((r,j)=>card.toBlob(b=>b?r(b):j(new Error('blob')),'image/png'));
+    const file=new File([blob],name,{type:'image/png'});
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){
+      try{await navigator.share({files:[file]})}catch(e){if(e&&e.name==='AbortError')return;throw e}
+      return;
+    }
+    /* 埋め込み表示（iframe）ではダウンロードが止められることがあるので、保存用の画面を出す */
+    if(window.top!==window)throw new Error('framed');
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);flash(btn,'Saved!');
+  }catch(e){openShot({img:card.toDataURL('image/png'),msg:'Long-press or right-click to save'})}
+}
+$('cpS').addEventListener('click',e=>{e.stopPropagation();saveImage($('cpS'))});
+/* 途中経過の共有：右上のアイコンから、いつでも Copy Text / Copy Image / Save Image As... */
+const sp=$('sharePop');
+$('shareBtn').addEventListener('click',e=>{e.stopPropagation();sp.hidden=!sp.hidden});
+$('spT').addEventListener('click',e=>{e.stopPropagation();copyText($('spT'))});
+$('spI').addEventListener('click',e=>{e.stopPropagation();copyImage($('spI'))});
+$('spS').addEventListener('click',e=>{e.stopPropagation();saveImage($('spS'))});
+/* GAME OVER 時：Share を押すと同じ3択を出す */
+const sp2=$('sharePop2');
+$('cpSh').addEventListener('click',e=>{e.stopPropagation();sp2.hidden=!sp2.hidden});
+document.addEventListener('click',e=>{
+  if(!sp.hidden&&!sp.contains(e.target))sp.hidden=true;
+  if(!sp2.hidden&&!sp2.contains(e.target))sp2.hidden=true;
+});
+/* 説明カード：タイトル脇の ? から広がって出てきて、閉じると ? へ吸い込まれる */
+const intro=$('intro'), card=$('card'), titleBtn=$('title');
+function toTitle(){
+  const c=card.getBoundingClientRect(), h=titleBtn.getBoundingClientRect();
+  const dx=(h.left+h.width/2)-(c.left+c.width/2), dy=(h.top+h.height/2)-(c.top+c.height/2);
+  return `translate(${dx}px,${dy}px) scale(${Math.max(.05,h.width/c.width)})`;
+}
+function hideIntro(){
+  if(intro.hidden||intro.classList.contains('hide'))return;
+  card.style.transform=toTitle();card.style.opacity='0';intro.classList.add('hide');
+  setTimeout(()=>{intro.hidden=true;titleBtn.classList.add('ping');setTimeout(()=>titleBtn.classList.remove('ping'),650)},450);
+}
+function showIntro(){
+  intro.hidden=false;intro.classList.add('hide');
+  card.style.transition='none';card.style.transform='';card.style.opacity='0';
+  card.style.transform=toTitle();void card.offsetWidth;card.style.transition='';
+  requestAnimationFrame(()=>{intro.classList.remove('hide');card.style.transform='';card.style.opacity='1'});
+}
+/* 説明文を選択しただけのときは閉じない */
+intro.addEventListener('click',()=>{if(String(window.getSelection?.()||'').trim())return;hideIntro()});
+/* Reset：1回目で Really? に変わり（3秒で戻る）、もう一度押すとオリジナル盤面（A）で初期化。
+   Really? の間だけ右下に Extra Stage を出し、押すとステージBで初期化 */
+let rstTimer=0;
+const rstBack=()=>{const b=$('rst');b.classList.remove('arm');b.textContent='Reset';$('stg').hidden=true};
+const restart=sg=>{clearTimeout(rstTimer);rstBack();try{localStorage.removeItem(SAVE_KEY)}catch(err){}newGame(sg);save();hideIntro()};
+$('rst').addEventListener('click',e=>{
+  e.stopPropagation();const b=$('rst');
+  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Really?';$('stg').hidden=false;clearTimeout(rstTimer);rstTimer=setTimeout(rstBack,3000);return}
+  restart('A');
+});
+$('stg').addEventListener('click',e=>{e.stopPropagation();restart('B')});
+
+titleBtn.addEventListener('click',showIntro);
+window.addEventListener('keydown',e=>{if(!intro.hidden&&!intro.classList.contains('hide')&&['Escape','Enter',' '].includes(e.key)){e.preventDefault();hideIntro()}});
+/* 矢印キーでの回転だけ有効（←→ 外周、↑↓ 内周）。回した後の並びを、回す前の見た目の位置から滑らかに回し込む */
+window.addEventListener('keydown',e=>{
+  if($('ov').classList.contains('show')||!intro.hidden)return;
+  const rk={ArrowLeft:['outer',-1],ArrowRight:['outer',1],ArrowDown:['inner',-1],ArrowUp:['inner',1]}[e.key];
+  if(!rk)return;
+  e.preventDefault();const [r,k]=rk;
+  act(()=>rotate(r,k));const from=vis[r]-k*ST[r];vis[r]=from;snap[r]={from,t:performance.now()};requestDraw();
+});
+document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>b.blur()));
+window.addEventListener('resize',layout);
+cv.addEventListener('contextrestored',layout);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)layout()});
+
+/* ---------- 途中保存：1手ごとにブラウザへ保存し、開き直したら続きから。GAME OVER 後は消して次は新しいゲーム ---------- */
+function save(){try{if(over)localStorage.removeItem(SAVE_KEY);else localStorage.setItem(SAVE_KEY,JSON.stringify({st,won}))}catch(e){}}
+function load(){
+  try{
+    const old=localStorage.getItem(OLD_SAVE_KEY);
+    if(old!==null){if(localStorage.getItem(SAVE_KEY)===null)localStorage.setItem(SAVE_KEY,old);localStorage.removeItem(OLD_SAVE_KEY)}
+    const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!d)return false;
+    const t=d.st,ok=a=>Array.isArray(a)&&a.every(v=>Number.isFinite(v)&&v>=0);
+    if(!t||!ok(t.inner)||t.inner.length!==NI||!ok(t.outer)||t.outer.length!==NO||!Number.isFinite(t.c))return false;
+    st={c:t.c,inner:t.inner,outer:t.outer,score:+t.score||0,steps:+t.steps||0,stage:STAGES[t.stage]?t.stage:'A'};won=!!d.won;over=false;pops=[];anim=null;animEnd=0;
+    if(isOver()){localStorage.removeItem(SAVE_KEY);return false}
+    ui();return true;
+  }catch(e){return false}
+}
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+layout();if(!load())newGame();requestDraw();
+}
+</script>
+</body>
+</html>
