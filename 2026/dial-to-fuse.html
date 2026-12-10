@@ -157,7 +157,7 @@ const NO=8, NI=4, TAU=Math.PI*2;
 const NS={outer:NO,inner:NI}, ST={outer:TAU/NO,inner:TAU/NI};
 const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
-let S,R,cx,cy,r0,r1,r2;
+let S,R,cx,cy,r0,r1,r2,DPR=1;
 let st, won=false, over=false, small=false;
 const vis={inner:0,outer:0}, snap={inner:null,outer:null};
 let pops=[], drag=null, anim=null, animEnd=0;
@@ -166,8 +166,8 @@ const SLIDE=150, POP=220;
 function layout(){
   const avail=Math.min(window.innerWidth-56,window.innerHeight-200,460);
   S=small?240:Math.max(240,Math.floor(avail));
-  const d=window.devicePixelRatio||1;
-  cv.width=S*d;cv.height=S*d;cv.style.width=S+'px';cv.style.height=S+'px';
+  const d=window.devicePixelRatio||1;DPR=d;
+  cv.width=Math.round(S*d);cv.height=Math.round(S*d);cv.style.width=S+'px';cv.style.height=S+'px';
   ctx.setTransform(d,0,0,d,0,0);
   R=S/2;cx=R;cy=R;r0=R*.27;r1=R*.6;r2=R*.98;
 }
@@ -343,6 +343,10 @@ function drawRing(ring,ri,ro,now){
   }
 }
 function draw(now){
+  /* 描画の倍率を毎フレーム設定し直す。スマホでアプリを裏に回すとキャンバスの描画状態が初期化され、
+     倍率が外れて盤面が左上に小さく描かれることがあるため。画面の倍率自体が変わっていたら作り直す */
+  if((window.devicePixelRatio||1)!==DPR||cv.width!==Math.round(S*DPR))layout();
+  ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.clearRect(0,0,S,S);
   const g=ctx.createRadialGradient(cx,cy,0,cx,cy,R);g.addColorStop(0,'#1b1c22');g.addColorStop(1,'#08080b');
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.fill();
@@ -517,6 +521,8 @@ window.addEventListener('keydown',e=>{
 });
 document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>b.blur()));
 window.addEventListener('resize',layout);
+cv.addEventListener('contextrestored',layout);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)layout()});
 
 /* ---------- 途中保存：1手ごとにブラウザへ保存し、開き直したら続きから。GAME OVER 後は消して次は新しいゲーム ---------- */
 function save(){try{if(over)localStorage.removeItem(SAVE_KEY);else localStorage.setItem(SAVE_KEY,JSON.stringify({st,won}))}catch(e){}}
