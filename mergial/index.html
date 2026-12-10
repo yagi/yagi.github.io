@@ -510,16 +510,16 @@ function resultCard(){
   g.strokeStyle='#3a3c43';g.lineWidth=3;g.stroke();
   g.drawImage(cv,bx,by,B,B);
   const x=660;g.textBaseline='alphabetic';
-  g.fillStyle='#e6e4de';g.font=`800 64px ${F}`;g.fillText('Mergial',x,190);
+  g.fillStyle='#e6e4de';g.font=`800 64px ${F}`;g.fillText('Mergial',x,170);
   /* 終了時か途中かを示すラベル */
-  if(over){g.fillStyle='#9a9ca3';g.font=`700 28px ${F}`;g.fillText('GAME OVER',x+2,238)}
-  else{g.fillStyle='#9a9ca3';g.font=`700 28px ${F}`;g.fillText('IN PROGRESS',x+2,238)}
+  if(over){g.fillStyle='#9a9ca3';g.font=`700 28px ${F}`;g.fillText('GAME OVER',x+2,218)}
+  else{g.fillStyle='#9a9ca3';g.font=`700 28px ${F}`;g.fillText('IN PROGRESS',x+2,218)}
   /* 数字の右に単位を並べる（数字の大きさはそのまま、単位は30px） */
   const num=(v,font,color,label,lf,gap,y)=>{g.fillStyle=color;g.font=font;g.fillText(v,x,y);const w=g.measureText(v).width;
     g.fillStyle='#9a9ca3';g.font=`700 ${lf}px ${F}`;g.fillText(label,x+w+gap,y)};
-  num(String(st.score),`800 88px ${F}`,'#fff','points',30,9,350);
-  num(String(st.steps),`700 44px ${F}`,'#e6e4de','steps',22,7,425);
-  if(SHARE_URL){g.fillStyle='#9a9ca3';g.font=`400 22px ${F}`;g.fillText(SHARE_URL.replace(/^https?:\/\//,''),x,520)}
+  num(String(st.score),`800 88px ${F}`,'#fff','points',30,9,330);
+  num(String(st.steps),`700 44px ${F}`,'#e6e4de','steps',22,7,405);
+  if(SHARE_URL){g.fillStyle='#e6e4de';g.font=`400 22px ${F}`;g.fillText(SHARE_URL.replace(/^https?:\/\//,''),x,500)}
   return c;
 }
 async function copyImage(btn){
