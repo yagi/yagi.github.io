@@ -559,7 +559,8 @@ function toTitle(){
 function hideIntro(){
   if(intro.hidden||intro.classList.contains('hide'))return;
   card.style.transform=toTitle();card.style.opacity='0';intro.classList.add('hide');
-  setTimeout(()=>{intro.hidden=true;titleBtn.classList.add('ping');setTimeout(()=>titleBtn.classList.remove('ping'),650)},450);
+  /* しまい終わったら Really? の状態を解除して Reset に戻す */
+  setTimeout(()=>{intro.hidden=true;clearTimeout(rstTimer);rstBack();titleBtn.classList.add('ping');setTimeout(()=>titleBtn.classList.remove('ping'),650)},450);
 }
 function showIntro(){
   intro.hidden=false;intro.classList.add('hide');
