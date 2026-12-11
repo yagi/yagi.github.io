@@ -94,9 +94,9 @@ button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
 .intro.hide{background:transparent;pointer-events:none}
 .intro[hidden]{display:none}
 .card{max-width:380px;background:var(--btn);color:var(--ink);border-radius:18px;padding:22px 24px 18px;box-shadow:0 20px 50px rgba(0,0,0,.35);transition:transform .45s cubic-bezier(.55,0,.8,.2),opacity .45s;cursor:pointer}
-.card .t{margin:20px 0 10px;font-size:min(24px,6.6vw);line-height:1.3;font-weight:800;white-space:nowrap}
-/* タイトルの読み：上に小さくルビで添える */
-.card .t rt{font-size:11px;font-weight:400;color:var(--sub);letter-spacing:.12em}
+.card .t{margin:14px 0 10px;font-size:min(24px,6.6vw);line-height:1.1;font-weight:800;white-space:nowrap;display:flex;flex-direction:column-reverse;align-items:flex-start}
+/* タイトルの読み：英字に合わせて広げず、左上に小さく1行で添える（読み上げ順は Mergial → 読み） */
+.card .t .yomi{font-size:11px;font-weight:400;line-height:1.2;color:var(--sub);letter-spacing:.04em;margin-bottom:-1px}
 .card ol{margin:0;padding-left:1.3em;font-size:16px;line-height:1.6}
 .card li{margin:4px 0}
 /* 説明文は文字を選べるようにする（ページ全体は選択禁止のまま） */
@@ -116,7 +116,7 @@ button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
     <button class="rst" id="rst" type="button">Reset</button>
     <button class="stg" id="stg" type="button" hidden aria-haspopup="true">Extra</button>
     <div class="sharepop stgpop" id="stgPop" hidden><button class="lnk" type="button" data-s="A">Original</button><button class="lnk" type="button" data-s="B">Hook</button></div>
-    <p class="t" id="introT"><ruby>Mergial<rt>マージアル</rt></ruby></p>
+    <p class="t" id="introT">Mergial<span class="yomi">マージアル</span></p>
     <ol>
       <li>リングをぐるっとダイアル</li>
       <li>同じ数字を隣りあわせる</li>
