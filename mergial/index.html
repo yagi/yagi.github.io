@@ -170,8 +170,22 @@ kbd{font:13px/1 ui-monospace,monospace;border:1px solid var(--line);border-radiu
 
 <script>
 {
-const NO=8, NI=4, TAU=Math.PI*2;
+const NO=8, TAU=Math.PI*2;
+/* 内周のマス数はモードで変わる（ふつうは90°×4、Pop3 は60°×6）。setGeom で切り替える */
+let NI=4;
 const NS={outer:NO,inner:NI}, ST={outer:TAU/NO,inner:TAU/NI};
+/* 外周と内周の重なり：外周 k（45°）と内周 j が少しでも重なれば隣り合う。
+   OV[k]＝外周 k に接する内周、IV[j]＝内周 j に接する外周、SPAN(k,j)＝重なる角度の範囲（度、12時から時計回り） */
+const DO=360/NO;
+let DI=360/NI, OV=[], IV=[], CELLS=[];
+const SPAN=(k,j)=>{const a=Math.max(k*DO,j*DI),b=Math.min((k+1)*DO,(j+1)*DI);return b-a>1e-6?[a,b]:null};
+function setGeom(ni){
+  NI=ni;NS.inner=ni;ST.inner=TAU/ni;DI=360/ni;
+  OV=[...Array(NO)].map((_,k)=>[...Array(NI).keys()].filter(j=>SPAN(k,j)));
+  IV=[...Array(NI)].map((_,j)=>[...Array(NO).keys()].filter(k=>SPAN(k,j)));
+  CELLS=[['c',0],...[...Array(NI).keys()].map(j=>['inner',j]),...[...Array(NO).keys()].map(k=>['outer',k])];
+  if(typeof R!=='undefined'&&R)layout();
+}
 const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 let S,R,cx,cy,r0,r1,r2,DPR=1,rafId=0;
@@ -186,28 +200,30 @@ function layout(){
   const d=window.devicePixelRatio||1;DPR=d;
   cv.width=Math.round(S*d);cv.height=Math.round(S*d);cv.style.width=S+'px';cv.style.height=S+'px';
   ctx.setTransform(d,0,0,d,0,0);
-  R=S/2;cx=R;cy=R;r0=R*.27;r1=R*.6;r2=R*.98;
+  R=S/2;cx=R;cy=R;r2=R*.98;
+  /* 内周6マスのときは、外周との面積差を縮めるため内周を内外に少し広げる */
+  if(NI===6){r0=R*.24;r1=R*.64}else{r0=R*.27;r1=R*.6}
   requestDraw();
 }
 const clone=s=>({c:s.c,inner:s.inner.slice(),outer:s.outer.slice(),score:s.score,steps:s.steps,stage:s.stage});
 /* ステージ＝壁の配置。1が「つながる（壁なし）」、0が「壁あり」。位置は盤面に固定で、タイルはその上を回る
-   ob[k]: 外周 k と k+1 の境目 / ib[j]: 内周 j と j+1 の境目 / rad[k]: 外周 k と内周 k>>1 の境目 / cen[j]: 中心と内周 j の境目
+   ob[k]: 外周 k と k+1 の境目 / ib[j]: 内周 j と j+1 の境目 / rad[k]: 外周 k とそれに重なる内周の境目 / cen[j]: 中心と内周 j の境目
    （外周 k は12時から時計回り45°ずつ、内周 j は90°ずつ） */
 const STAGES={
   A:{ob:[1,0,1,0,1,0,1,0],ib:[1,0,1,0],rad:[1,1,1,1,1,1,1,1],cen:[1,1,1,1]},
   B:{ob:[1,0,1,0,1,0,1,1],ib:[1,0,1,0],rad:[1,1,1,1,1,1,1,0],cen:[0,1,1,1]},
-  T:{ob:[1,0,1,0,1,0,1,0],ib:[1,0,1,0],rad:[1,1,1,1,1,1,1,1],cen:[1,1,1,1],trio:1}
+  T:{ob:[1,0,1,0,1,0,1,0],ib:[1,1,0,1,1,0],rad:[1,1,1,1,1,1,1,1],cen:[1,1,1,1,1,1],trio:1,ni:6}
 };
-/* モード名：A=Original、B=Hook（壁違い）、T=Pop3（Originalの壁で、2・3・4が出る） */
+/* モード名：A=Original、B=Hook（壁違い）、T=Pop3（内周6マス、2・3・4が出る。内周の壁は12時と6時） */
 const TRIO=()=>!!SG().trio;
 const SG=()=>STAGES[st&&st.stage]||STAGES.A;
 function newGame(stage){
-  st={c:0,inner:Array(NI).fill(0),outer:Array(NO).fill(0),score:0,steps:0,stage:STAGES[stage]?stage:((st&&st.stage)||'A')};
+  const sg=STAGES[stage]?stage:((st&&st.stage)||'A');setGeom(STAGES[sg].ni||4);
+  st={c:0,inner:Array(NI).fill(0),outer:Array(NO).fill(0),score:0,steps:0,stage:sg};
   won=false;over=false;pops=[];anim=null;animEnd=0;
   spawn();spawn();hideOv();ui();
 }
 /* タイルは合体と回転でしか動かないので、新しいタイルは盤面全体の空きマスにランダムで出す */
-const CELLS=[['c',0],...[0,1,2,3].map(j=>['inner',j]),...[0,1,2,3,4,5,6,7].map(k=>['outer',k])];
 function spawn(){
   const e=CELLS.filter(c=>!get(c));
   if(!e.length)return false;
@@ -231,12 +247,12 @@ function nbr([r,i]){
     if(g.cen[i])n.push(['c',0]);
     if(g.ib[i])n.push(['inner',(i+1)%NI]);
     if(g.ib[(i+NI-1)%NI])n.push(['inner',(i+NI-1)%NI]);
-    for(const k of [2*i,2*i+1])if(g.rad[k])n.push(['outer',k]);
+    for(const k of IV[i])if(g.rad[k])n.push(['outer',k]);
     return n;
   }
   if(g.ob[i])n.push(['outer',(i+1)%NO]);
   if(g.ob[(i+NO-1)%NO])n.push(['outer',(i+NO-1)%NO]);
-  if(g.rad[i])n.push(['inner',i>>1]);
+  if(g.rad[i])for(const j of OV[i])n.push(['inner',j]);
   return n;
 }
 function comp(start){
@@ -334,7 +350,7 @@ function bridges(now){
   if(vis.outer===0)for(let k=0;k<NO;k++){
     if(!g.ob[k])continue;const k1=(k+1)%NO,a=O[k];
     if(!a||a!==O[k1]||!ok('outer',k)||!ok('outer',k1))continue;
-    const j=k>>1,deep=j===k1>>1&&g.rad[k]&&g.rad[k1]&&I[j]===a&&vis.inner===0;
+    const tb=((k+1)*DO)%360, j=Math.floor(tb/DI)%NI, deep=tb%DI>1e-6&&g.rad[k]&&g.rad[k1]&&I[j]===a&&vis.inner===0;
     const ang=-Math.PI/2+(k+1)*ST.outer, ro=r2-pad/2, ri=deep?r1-pad/2-1:r1+pad/2, dO=(pad+2)/ro, dI=(pad+2)/(r1+pad/2);
     ctx.beginPath();ctx.arc(cx,cy,ro,ang-dO,ang+dO);ctx.arc(cx,cy,ri,ang+dI,ang-dI,true);ctx.closePath();
     paint(a,r1,r2);
@@ -347,10 +363,15 @@ function bridges(now){
     ctx.beginPath();ctx.arc(cx,cy,ro,ang-dO,ang+dO);ctx.arc(cx,cy,ri,ang+dI,ang-dI,true);ctx.closePath();
     paint(a,r0,r1);
   }
-  if(vis.outer===0&&vis.inner===0)for(let k=0;k<NO;k++){
-    const v=O[k];if(!g.rad[k]||!v||v!==I[k>>1]||!ok('outer',k)||!ok('inner',k>>1))continue;
-    const a=angO(k),h=ST.outer/2-pad/r1;
-    strip(r1-pad/2-1,r1+pad/2+1,a-h,a+h);paint(v,r1-pad,r1+pad);
+  if(vis.outer===0&&vis.inner===0)for(let k=0;k<NO;k++)for(const j of OV[k]){
+    const v=O[k];if(!g.rad[k]||!v||v!==I[j]||!ok('outer',k)||!ok('inner',j))continue;
+    /* 外周1マスが内周2マスにまたがり、内周どうしもつながっているときは、境目の側を詰めずに帯をつなげる
+       （詰めると、内周の境目と溝が交わる角に小さな黒い点が残る） */
+    const [d0,d1]=SPAN(k,j),e=pad/r1,jl=(j+NI-1)%NI,jr=(j+1)%NI;
+    const joinL=d0>k*DO+1e-6&&g.ib[jl]&&I[jl]===v&&ok('inner',jl), joinR=d1<(k+1)*DO-1e-6&&g.ib[j]&&I[jr]===v&&ok('inner',jr);
+    const ov=1/r1;   /* つなげる側は少しだけ重ねて、継ぎ目の細い線を消す */
+    const a0=-Math.PI/2+d0*Math.PI/180+(joinL?-ov:e),a1=-Math.PI/2+d1*Math.PI/180-(joinR?-ov:e);
+    if(a1>a0){strip(r1-pad/2-1,r1+pad/2+1,a0,a1);paint(v,r1-pad,r1+pad)}
   }
   if(vis.inner===0&&st.c&&ok('c',0))for(let j=0;j<NI;j++){
     if(!g.cen[j]||I[j]!==st.c||!ok('inner',j))continue;
@@ -415,7 +436,7 @@ function draw(now){
      こうすると継ぎ目で重ならず、1本につながった柵に見える。合体のつながりより後に描く */
   {const sg=SG(),Wb=Math.max(4,R*.04),W=Wb*1.4;
    const A=t=>-Math.PI/2+t, mo=k=>(k%NO+NO)%NO, mi=j=>(j%NI+NI)%NI;
-   const radAt=t=>t%2===0&&!sg.ib[mi(t/2-1)];   /* 外周の境目 t（45°単位）に内周の柵が続くか */
+   const radAt=t=>{const d=(t*DO)%360;return d%DI===0&&!sg.ib[mi(d/DI-1)]};   /* 外周の境目 t に内周の柵が続くか */
    const segs=[];
    const line=(a,ra,rb)=>segs.push(()=>{ctx.moveTo(cx+Math.cos(a)*ra,cy+Math.sin(a)*ra);ctx.lineTo(cx+Math.cos(a)*rb,cy+Math.sin(a)*rb)});
    const arc=(r,a0,a1)=>segs.push(()=>{ctx.moveTo(cx+Math.cos(a0)*r,cy+Math.sin(a0)*r);ctx.arc(cx,cy,r,a0,a1)});
@@ -649,6 +670,7 @@ function load(){
     if(old!==null){if(localStorage.getItem(SAVE_KEY)===null)localStorage.setItem(SAVE_KEY,old);localStorage.removeItem(OLD_SAVE_KEY)}
     const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!d)return false;
     const t=d.st,ok=a=>Array.isArray(a)&&a.every(v=>Number.isFinite(v)&&v>=0);
+    if(t)setGeom((STAGES[t.stage]&&STAGES[t.stage].ni)||4);
     if(!t||!ok(t.inner)||t.inner.length!==NI||!ok(t.outer)||t.outer.length!==NO||!Number.isFinite(t.c))return false;
     st={c:t.c,inner:t.inner,outer:t.outer,score:+t.score||0,steps:+t.steps||0,stage:STAGES[t.stage]?t.stage:'A'};won=!!d.won;over=false;pops=[];anim=null;animEnd=0;
     if(isOver()){localStorage.removeItem(SAVE_KEY);return false}
@@ -656,7 +678,9 @@ function load(){
   }catch(e){return false}
 }
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-layout();if(!load())newGame();requestDraw();
+/* 保存が読めなかったとき（Pop3 が内周4マスだった頃の保存など）は、同じモードで新しく始める */
+const savedStage=(()=>{try{return JSON.parse(localStorage.getItem(SAVE_KEY)).st.stage}catch(e){return null}})();
+setGeom(4);layout();if(!load())newGame(savedStage);requestDraw();
 }
 </script>
 </body>
