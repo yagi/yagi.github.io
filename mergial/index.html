@@ -206,7 +206,7 @@ const CELLS=[['c',0],...[0,1,2,3].map(j=>['inner',j]),...[0,1,2,3,4,5,6,7].map(k
 function spawn(){
   const e=CELLS.filter(c=>!get(c));
   if(!e.length)return false;
-  const c=e[Math.random()*e.length|0];put(c,Math.random()<.9?2:4);
+  const c=e[Math.random()*e.length|0];{const r=Math.random();put(c,r<.5?2:r<.9?3:4)}   /* 2が50%、3が40%、4が10% */
   pops.push({ring:c[0],i:c[1],t:Math.max(performance.now(),animEnd),k:'s'});
   return true;
 }
@@ -286,6 +286,11 @@ function hideOv(){$('ov').classList.remove('show');$('share').hidden=true;$('sha
 /* ---------- 描画 ---------- */
 function col(v){
   const e=Math.log2(v);
+  /* 3の列（3, 6, 12…）：2の列と同じ色相の流れ（3は2と4の間）で、淡いトーン。
+     3と6だけ色相をもう半段進めて少し鮮やかにし、2・4と見分けやすくする。12以降は少し暗くして白文字 */
+  const n=Math.log2(v/3);
+  if(Number.isInteger(n)&&n>=0){const e2=e+(v<=6?0.45:0),h=(28+e2*31)%360,l0=e<=2?78:Math.max(42,64-e*1.6),s0=e<=2?40:72,w=v>=12;
+    return {f:`hsl(${h} ${Math.max(30,s0-25)+(v<=6?15:0)}% ${Math.min(88,l0+14)-(w?12:0)}%)`,t:w?'#fff':'#2a2620'}}
   if(!Number.isInteger(e))return {f:`hsl(${(28+e*31)%360} 10% 40%)`,t:'#f2f2f2'};
   const h=(28+e*31)%360, l=e<=2?78:Math.max(42,64-e*1.6), s=e<=2?40:72;
   return {f:`hsl(${h} ${s}% ${l}%)`,t:e<=2?'#2a2620':'#fff'};
