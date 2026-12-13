@@ -87,7 +87,7 @@ button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
   <div class="stage">
     <div class="case" id="case">
       <canvas id="cv" aria-label="Mergialの盤面"></canvas>
-      <div class="ov" id="ov"><p id="ovt"></p><small id="ovs"></small><button id="ovb"></button><div class="share" id="share" hidden><button class="lnk" id="cpSh" type="button" aria-haspopup="true">Share</button><div class="sharepop" id="sharePop2" hidden><button class="lnk" id="cpT" type="button">Copy Text</button><button class="lnk" id="cpI" type="button">Copy Image</button><button class="lnk" id="cpS" type="button">Save Image As...</button></div></div></div>
+      <div class="ov" id="ov"><p id="ovt"></p><small id="ovs"></small><div class="share" id="share" hidden><button class="lnk" id="cpSh" type="button" aria-haspopup="true">Share</button><div class="sharepop" id="sharePop2" hidden><button class="lnk" id="cpT" type="button">Copy Text</button><button class="lnk" id="cpI" type="button">Copy Image</button><button class="lnk" id="cpS" type="button">Save Image As...</button></div></div></div>
     </div>
   </div>
 </main>
@@ -189,7 +189,7 @@ function setGeom(ni){
 const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 let S,R,cx,cy,r0,r1,r2,DPR=1,rafId=0;
-let st, won=false, over=false, small=false;
+let st, over=false, small=false;
 const vis={inner:0,outer:0}, snap={inner:null,outer:null};
 let pops=[], drag=null, anim=null, animEnd=0;
 const SLIDE=150, POP=220;
@@ -220,7 +220,7 @@ const SG=()=>STAGES[st&&st.stage]||STAGES.A;
 function newGame(stage){
   const sg=STAGES[stage]?stage:((st&&st.stage)||'A');setGeom(STAGES[sg].ni||4);
   st={c:0,inner:Array(NI).fill(0),outer:Array(NO).fill(0),score:0,steps:0,stage:sg};
-  won=false;over=false;pops=[];anim=null;animEnd=0;
+  over=false;pops=[];anim=null;animEnd=0;
   spawn();spawn();hideOv();ui();
 }
 /* タイルは合体と回転でしか動かないので、新しいタイルは盤面全体の空きマスにランダムで出す */
@@ -278,9 +278,7 @@ function act(fn){
   if(!fn())return false;
   /* 新しいタイルが出た手だけステップに数える（満杯での回転は数えない） */
   if(spawn())st.steps++;ui();
-  const mx=Math.max(st.c,...st.inner,...st.outer);
-  if(!won&&mx>=2048){won=true;showOv('2048 達成','続けて遊べます','続ける',hideOv)}
-  else if(isOver()){over=true;showOv('GAME OVER',`${st.score} points / ${st.steps} steps`);$('share').hidden=false}
+  if(isOver()){over=true;showOv('GAME OVER',`${st.score} points / ${st.steps} steps`);$('share').hidden=false}
   save();
   return true;
 }
@@ -302,7 +300,7 @@ function ui(){
   $('score').textContent=st.score;$('steps').textContent=st.steps;
   requestDraw();
 }
-function showOv(t,s,b,fn){$('ovt').textContent=t;$('ovs').textContent=s;$('ovb').hidden=!b;$('ovb').textContent=b||'';$('ovb').onclick=fn||null;$('ov').classList.add('show')}
+function showOv(t,s){$('ovt').textContent=t;$('ovs').textContent=s;$('ov').classList.add('show')}
 function hideOv(){$('ov').classList.remove('show');$('share').hidden=true;$('sharePop2').hidden=true}
 
 /* ---------- 描画 ---------- */
@@ -663,7 +661,7 @@ cv.addEventListener('contextrestored',layout);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)layout()});
 
 /* ---------- 途中保存：1手ごとにブラウザへ保存し、開き直したら続きから。GAME OVER 後は消して次は新しいゲーム ---------- */
-function save(){try{if(over)localStorage.removeItem(SAVE_KEY);else localStorage.setItem(SAVE_KEY,JSON.stringify({st,won}))}catch(e){}}
+function save(){try{if(over)localStorage.removeItem(SAVE_KEY);else localStorage.setItem(SAVE_KEY,JSON.stringify({st}))}catch(e){}}
 function load(){
   try{
     const old=localStorage.getItem(OLD_SAVE_KEY);
@@ -672,7 +670,7 @@ function load(){
     const t=d.st,ok=a=>Array.isArray(a)&&a.every(v=>Number.isFinite(v)&&v>=0);
     if(t)setGeom((STAGES[t.stage]&&STAGES[t.stage].ni)||4);
     if(!t||!ok(t.inner)||t.inner.length!==NI||!ok(t.outer)||t.outer.length!==NO||!Number.isFinite(t.c))return false;
-    st={c:t.c,inner:t.inner,outer:t.outer,score:+t.score||0,steps:+t.steps||0,stage:STAGES[t.stage]?t.stage:'A'};won=!!d.won;over=false;pops=[];anim=null;animEnd=0;
+    st={c:t.c,inner:t.inner,outer:t.outer,score:+t.score||0,steps:+t.steps||0,stage:STAGES[t.stage]?t.stage:'A'};over=false;pops=[];anim=null;animEnd=0;
     if(isOver()){localStorage.removeItem(SAVE_KEY);return false}
     ui();return true;
   }catch(e){return false}
