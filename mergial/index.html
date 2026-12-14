@@ -304,6 +304,13 @@ function showOv(t,s){$('ovt').textContent=t;$('ovs').textContent=s;$('ov').class
 function hideOv(){$('ov').classList.remove('show');$('share').hidden=true;$('sharePop2').hidden=true}
 
 /* ---------- 描画 ---------- */
+/* 背景 hsl(h s% l%) に対して、濃い文字（#2a2620）と白のどちらがコントラスト比で読みやすいか */
+function inkOn(h,s,l){
+  s/=100;l/=100;const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1))};
+  const lin=c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4,Y=.2126*lin(f(0))+.7152*lin(f(8))+.0722*lin(f(4));
+  const Yd=.0198;/* #2a2620 の相対輝度 */
+  return (Y+.05)/(Yd+.05)>=1.05/(Y+.05)?'#2a2620':'#fff';
+}
 function col(v){
   const e=Math.log2(v);
   /* Pop3 だけ、3の列（3, 6, 12…）を別系統で塗る（ほかのモードでは今までどおり灰色の半端な数）：2の列と同じ色相の流れ（3は2と4の間）で、淡いトーン。
@@ -311,6 +318,12 @@ function col(v){
   const n=Math.log2(v/3);
   if(TRIO()&&Number.isInteger(n)&&n>=0){const e2=e+(v<=6?0.45:0),h=(28+e2*31)%360,l0=e<=2?78:Math.max(42,64-e*1.6),s0=e<=2?40:72,w=v>=12;
     return {f:`hsl(${h} ${Math.max(30,s0-25)+(v<=6?15:0)}% ${Math.min(88,l0+14)-(w?12:0)}%)`,t:w?'#fff':'#2a2620'}}
+  /* Pop3 だけ、2の累乗でも3の列でもない数を、奇数部（2で割り切れるだけ割った残り）の系統で塗る（案A2）。色相は大きさで決める。
+     9系（9, 18, 36…）は中間のくすみ、27系（27, 54…、81系以上も含む）はそれより深く灰色寄り、5・7などが入る系統（10, 14, 15…）は灰色寄り。
+     文字は18以上なら白、それより小さい数は濃い色と白のうち背景との差が大きい方 */
+  if(TRIO()&&!Number.isInteger(e)){let o=v,t=0;while(o%2===0)o/=2;while(o%3===0){o/=3;t++}
+    const h=(28+e*31)%360,[s,l]=o!==1?[14,42]:t>=3?[24,29]:[40,46];
+    return {f:`hsl(${h} ${s}% ${l}%)`,t:v>=18?'#fff':inkOn(h,s,l)}}
   if(!Number.isInteger(e))return {f:`hsl(${(28+e*31)%360} 10% 40%)`,t:'#f2f2f2'};
   const h=(28+e*31)%360, l=e<=2?78:Math.max(42,64-e*1.6), s=e<=2?40:72;
   return {f:`hsl(${h} ${s}% ${l}%)`,t:e<=2?'#2a2620':'#fff'};
