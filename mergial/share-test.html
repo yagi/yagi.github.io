@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mergial シェア試験ページ</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3CclipPath id=%22k%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2213%22/%3E%3C/clipPath%3E%3Cg transform=%22matrix(1 0 0 -1 0 64)%22%3E%3Cg clip-path=%22url(%23k)%22%3E%3Csvg width=%2264%22 height=%2264%22 viewBox=%2230 0 34 34%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2231%22 fill=%22%230a0a0c%22/%3E%3Cpath d=%22M33.10 3.52A28.5 28.5 0 0 1 51.36 11.08L43.93 18.52A18 18 0 0 0 33.10 14.03Z%22 fill=%22%234ce24f%22/%3E%3Cpath d=%22M52.92 12.64A28.5 28.5 0 0 1 60.48 30.90L49.97 30.90A18 18 0 0 0 45.48 20.07Z%22 fill=%22%23ddddb0%22/%3E%3Cpath d=%22M33.10 15.04A17 17 0 0 1 48.96 30.90L40.43 30.90A8.5 8.5 0 0 0 33.10 23.57Z%22 fill=%22%233ed8e0%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%227%22 fill=%22%23da23c4%22/%3E%3Cg stroke=%22%238a8e99%22 stroke-width=%222.4%22 stroke-linecap=%22round%22%3E%3Cline x1=%2232%22 y1=%222.5%22 x2=%2232%22 y2=%2223.8%22/%3E%3Cline x1=%2249.8%22 y1=%2232%22 x2=%2261.5%22 y2=%2232%22/%3E%3C/g%3E%3C/svg%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAFKElEQVR4XtWXa2xTZRjH/6f0IhTC5riMi3PZHEEG6kYmxmgkiNy8jKCGfRAc4CCRRCBKkOAwDhAJCwQNQVjQBRgQMRMkEYiEyyKwMR2bMMYGG2NFYN26tlvbt6c95zzmPaWsW9f2gHzx96k957n83+d9znPeIyCE1QnLZ6eZkjaM0A9LTjUkD+C3ltrW4Jzvr1CzPjEONcIw2BDRjmS6RgpVy0zZ4mi2VQYN9fwHgYQtiV8emNb/tbkmnalHkGT9UzEFmNPMWPlhQSyRYwGM9fv9ObVXqg+V7CmaKwgC6bjXdyPW//a2eVpYco5I/liBVbxepsnOYDDghYys90e/nlTIHfSrE5bPmdL/lRmRvNsVO+Knz0Tqxs0RE3RWXsT5km+xfftnMUUcOnQKBQU/gAjvAPhUl2ZKWmcU+t47i3QHFWIVnnxjetTA3ptNSE0dFTM5x2JpDdr9w3/ohvUbktSXp0IK8h2F8JoI8VOmRg3Omho1C7h1654aSxCoWRUwxpgysHd0mWQUdR3AFV89EnMXRU3O6frzIiZNSo9pxwkKIIKqRH0KQrHK7Vhp/xo1/qvoPy4do5Z8HDWw63INhstuJCYmaBLQ2KhWnhMQsLyjAOkZz8PpdODi9QtokJohGI0YuXQZRi7Kixm0/cgRLMqJvkVBamtvhsRTylUB5UOrMPmtdzFYFHGinpD60goMypoEvTlsZ8LwtVkxuOYcPvhqU/jNPjh7tkq9SkR3GGMVqoB+T/RTLxpNJiSvWgMSBE3BOLe3bcGqxdma7c+cuXRfgHBUnX+8CTV796Lj9xN41tmCWbNe1hTCZnOirk5tfF6Bw0GnsCbUgrv2MroK12HPL99oMVc5ePBk0NYpiu5TwT8PXYGumktoXbYEiqLA6XRpEsDtdu35Nbj6YgC+RxJwr2Qvmj//CGKCDJutE/PnF6ClJTBYorF791EoHpmX3ssYepRNUwW8lhbUL1kI9/ldyDr8IjL3TsSAVLMmEXzvi/cfC+rbBrh7KI4qwFVTDcvWQjTkzcbIN53I+DETxngjDHEGZO7LhPmZbhFNTQ8GTA/Wri0CiQq/5mTMvbF3pXo0oe3EcXhuNIBdr1eTDxqrw7AZw5Fe9mpYhbmQzJKJqJpXBVtDJ97L/QI/F69HSkr3S2nnzsMoK6tWfRWFeOmdvQMJQ58bTitzA4eJHRWbMXCMGea0gYjLioPeHPsh8dl9uDSvCu4bbhjiDQ9EVFbWYeHCDfcbD38w5poCIOxw0WMLxm0ah6fzkjFk8hBNyTlqJfYFesJv96uVKC+vxeIVgelIRBbGMKev5BxNTRgL3hMTS7pF5OVthOSUeHImSZQNuNoixXgsAjhcxPit43vlERb4/Z7A/I3AYxPQcc6GxgV1wbKToij5jLl+ipacE7vLNNC0rRHNOwJzHkCnINB8xjxHNLj+NwH8CbjyyWU4Kh3BlTfLsn+mz+e7piW5WgFSiA/02C//EGSPjNslFjiK2+Cwdd6/QycZc+cAsGlNHtgCAj+mTNDiJLkl3C29C2dRG6xW+4NVEyHf63Xv5/NGS5xQeAX4d1dEAVKXhPbTbbAes6L9dHuobxsR1jHm3hn6dntY9IqofC9JUq5er1cTiK0iRKsIX6sIdscLR0Vgpd2QFRCKPB4XnzRdD5uwN3p7k62i7urfx8dPyJhxLb8O/o7wTzEiugWglEgu9Xq95x+l1JFQD4BEJIyemrTBfsGeTQTe0lYitAKKRafDcY/HE/vz+P/KvxjAUm5gTMeNAAAAAElFTkSuQmCC">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 小さな玩具デバイスの試作機。静かで手触り重視
+   IDEA: 金庫のダイヤル錠を埋め込んだ丸い表示端末
+   PICTURE: 黒いベゼルに収まった円形画面そのもの
+   COLOUR and TYPE: 夜の筐体色 + タイルだけが色を持つ / M PLUS 1p
+   LAYOUT: 上に小さな見出しとスコア、中央に画面、下に操作説明 */
+/* light-dark() 非対応のブラウザでも背景色が抜けないよう、変数は明暗それぞれ直接指定する */
+:root{color-scheme:light dark;--bg:#e9e6df;--ink:#1c1d21;--sub:#5d5f66;--case:#26272c;--btn:#fff;--line:#cfcbc2}
+@media (prefers-color-scheme:dark){:root{--bg:#2f3037;--ink:#ebe9e3;--sub:#abadb4;--case:#16161a;--btn:#3a3c44;--line:#4b4d56}}
+:root[data-theme=light]{color-scheme:light;--bg:#e9e6df;--ink:#1c1d21;--sub:#5d5f66;--case:#26272c;--btn:#fff;--line:#cfcbc2}
+:root[data-theme=dark]{color-scheme:dark;--bg:#2f3037;--ink:#ebe9e3;--sub:#abadb4;--case:#16161a;--btn:#3a3c44;--line:#4b4d56}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "M PLUS 1p",system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{max-width:560px;margin:0 auto;padding:20px 16px 8px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font-size:32px;line-height:1.05;margin:0;font-weight:800}
+h1{display:flex;align-items:center;gap:10px}
+/* タイトル脇のモード名（Original のときは出さない） */
+h1 .mode{font-size:15px;font-weight:700;color:var(--sub);align-self:flex-end;margin:0 0 4px -4px}
+h1 .mode:empty{display:none}
+.help-btn{font:700 22px/1 "M PLUS 1p",system-ui,sans-serif;min-height:0;padding:0 2px;border:0;border-radius:0;background:transparent;color:var(--sub);cursor:pointer;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;position:relative}
+.help-btn::after{content:"";position:absolute;inset:-9px}
+.help-btn:hover{color:var(--ink)}
+.help-btn.ping{animation:ping .6s ease-out}
+@keyframes ping{0%{transform:scale(1)}35%{transform:scale(1.08)}100%{transform:scale(1)}}
+.scores{display:flex;gap:10px}
+.sc{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;color:var(--sub);font-variant-numeric:tabular-nums}
+.sc b{font-size:20px;font-weight:700}
+.sc span{font-size:14px}
+</style>
+<header class="top">
+  <h1>Mergial<span class="mode" id="modeName"></span> <button id="title" class="help-btn" type="button" aria-label="遊び方">?</button></h1>
+  <div class="scores">
+    <div class="hr">
+      <div class="sc"><b id="score" aria-label="points">0</b><span id="steps" aria-label="steps">0</span></div>
+    <div class="sharewrap">
+      <div class="sharepop" id="sharePop" hidden><a class="lnk" id="spPX" href="https://x.com/intent/tweet" target="_blank" rel="noopener">Twitter</a><button class="lnk" id="spT" type="button">Copy Text</button><button class="lnk" id="spI" type="button">Copy Image</button><button class="lnk" id="spS" type="button">Save Image As...</button></div>
+      <button class="sharebtn" id="shareBtn" type="button" aria-label="途中経過を共有"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+    </div>
+    </div>
+  </div>
+</header>
+
+<style>
+.stage{display:flex;justify-content:center;padding:12px 16px}
+.hr{display:flex;align-items:center;gap:4px}
+.sharewrap{position:relative;z-index:5}
+.sharebtn{width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;background:transparent;color:var(--sub);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sharebtn:hover{color:var(--ink)}
+.sharepop{position:absolute;right:0;top:46px;display:flex;flex-direction:column;align-items:flex-end;gap:2px;background:var(--btn);border:1px solid var(--line);border-radius:10px;padding:6px 12px;box-shadow:0 8px 24px rgba(0,0,0,.2);white-space:nowrap}
+.sharepop[hidden]{display:none}
+.sharepop .lnk{color:var(--ink);text-shadow:none}
+.case{position:relative;border-radius:50%;padding:16px;background:var(--case);box-shadow:0 0 0 2px #3a3c43,0 18px 40px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.08)}
+canvas{display:block;border-radius:50%;touch-action:none;cursor:grab;background:#050507}
+canvas:active{cursor:grabbing}
+.ov{position:absolute;inset:16px;border-radius:50%;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(5,5,8,.5);color:#fff;text-align:center;padding:20px;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 12px rgba(0,0,0,.6)}
+.ov.show{display:flex}
+.ov p{margin:0;font-size:24px;font-weight:800;letter-spacing:.04em}
+.ov small{font-size:18px;font-weight:700;color:#eee;font-variant-numeric:tabular-nums}
+.share{display:flex;gap:14px;margin-top:2px;position:relative}
+/* GAME OVER の Share から出る3択：Share の真下に出す */
+#sharePop2{top:40px;right:auto;left:50%;transform:translateX(-50%);align-items:center;z-index:3}
+.ov .sharepop .lnk{color:var(--ink);text-shadow:none}
+.share[hidden]{display:none}
+.lnk,.ov .lnk{background:none;border:0;border-radius:0;min-height:36px;padding:0 2px;color:#fff;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer;text-shadow:inherit}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--btn);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
+.ov button{background:#fff;color:#111;border:0}
+</style>
+<main>
+  <div class="stage">
+    <div class="case" id="case">
+      <canvas id="cv" aria-label="Mergialの盤面"></canvas>
+      <div class="ov" id="ov"><p id="ovt"></p><small id="ovs"></small><div class="share" id="share" hidden><button class="lnk" id="cpSh" type="button" aria-haspopup="true">Share</button><div class="sharepop" id="sharePop2" hidden><a class="lnk" id="cpPX" href="https://x.com/intent/tweet" target="_blank" rel="noopener">Twitter</a><button class="lnk" id="cpT" type="button">Copy Text</button><button class="lnk" id="cpI" type="button">Copy Image</button><button class="lnk" id="cpS" type="button">Save Image As...</button></div></div></div>
+    </div>
+  </div>
+</main>
+<style>
+.lab{max-width:560px;margin:4px auto 24px;padding:14px 16px;border:1px dashed var(--line);border-radius:14px;font-size:14px;color:var(--sub)}
+.lab h2{font-size:16px;margin:0 0 6px;color:var(--ink)}
+</style>
+<section class="lab" id="lab">
+  <h2>試験ページ（公開版のゲームとは別で、保存も別です）</h2>
+  <div>Twitter を押したときの記録（新しい順）</div>
+  <pre id="labLog" style="margin:4px 0 0;white-space:pre-wrap;font:12px/1.5 ui-monospace,monospace;color:var(--ink);min-height:1.5em"></pre>
+</section>
+
+<style>
+.intro{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,8,12,.55);transition:background .45s}
+.intro.hide{background:transparent;pointer-events:none}
+.intro[hidden]{display:none}
+.card{max-width:380px;background:var(--btn);color:var(--ink);border-radius:18px;padding:22px 24px 18px;box-shadow:0 20px 50px rgba(0,0,0,.35);transition:transform .45s cubic-bezier(.55,0,.8,.2),opacity .45s;cursor:pointer}
+.card .t{margin:14px 0 10px;font-size:min(24px,6.6vw);line-height:1.1;font-weight:800;white-space:nowrap;display:flex;flex-direction:column-reverse;align-items:flex-start}
+/* タイトルの読み：英字に合わせて広げず、左上に小さく1行で添える（読み上げ順は Mergial → 読み） */
+.card .t .yomi{font-size:11px;font-weight:400;line-height:1.2;color:var(--sub);letter-spacing:.04em;margin-bottom:-1px}
+.card ol{margin:0;padding-left:1.3em;font-size:16px;line-height:1.6}
+.card li{margin:4px 0}
+/* 説明文は文字を選べるようにする（ページ全体は選択禁止のまま） */
+.card .t,.card ol{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.card{position:relative}
+.card .go{margin:14px 0 0;text-align:center;font-size:14px;color:var(--sub)}
+.card .rst{position:absolute;top:10px;right:14px;background:none;border:0;border-radius:0;min-height:32px;padding:0 2px;font-size:12px;font-weight:700;color:var(--sub);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.card .rst.arm{color:#d23c3c}
+.card .stg{position:absolute;bottom:10px;right:14px;background:none;border:0;border-radius:0;min-height:32px;padding:0 2px;font-size:12px;font-weight:700;color:var(--sub);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.card .stg[hidden]{display:none}
+/* Mode から出るモード選択：リンクの真上に出す */
+.card .stgpop{top:auto;bottom:46px;right:8px;z-index:3}
+.card .stgpop[hidden]{display:none}
+</style>
+<div class="intro" id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="introT">
+  <div class="card" id="card">
+    <button class="rst" id="rst" type="button">Reset</button>
+    <button class="stg" id="stg" type="button" hidden aria-haspopup="true">Mode</button>
+    <div class="sharepop stgpop" id="stgPop" hidden><button class="lnk" type="button" data-s="A">Original</button><button class="lnk" type="button" data-s="B">Hook</button><button class="lnk" type="button" data-s="T">Pop3</button><button class="lnk" type="button" data-s="R">Ring3</button></div>
+    <p class="t" id="introT">Mergial<span class="yomi">マージアル</span></p>
+    <ol>
+      <li>リングをぐるっとダイアル</li>
+      <li>同じ数字を隣りあわせる</li>
+      <li>タップすると合体</li>
+      <li>壁があるとくっつかない</li>
+      <li>いちばん大きな数字を作ろう</li>
+    </ol>
+    <p class="go">Close</p>
+  </div>
+</div>
+
+<style>
+.shot{position:fixed;inset:0;z-index:11;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;background:rgba(8,8,12,.75);color:#fff;text-align:center}
+.shot[hidden]{display:none}
+.shot img{max-width:min(92vw,600px);max-height:70vh;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.shot img{-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.shot textarea{-webkit-user-select:text;user-select:text;width:min(92vw,420px);height:7.5em;font:15px/1.5 system-ui,sans-serif;border-radius:10px;border:0;padding:10px}
+.shot p{margin:0;font-size:14px;color:#ddd}
+</style>
+<div class="shot" id="shot" hidden role="dialog" aria-modal="true" aria-label="プレイ結果">
+  <img id="shotImg" alt="プレイ結果の画像" hidden>
+  <textarea id="shotTxt" readonly hidden></textarea>
+  <p id="shotMsg"></p>
+  <a class="lnk" id="shotA" href="#" target="_blank" rel="noopener" hidden style="color:#fff">Open Twitter</a>
+  <button class="lnk" id="shotX" type="button" style="color:#fff">Close</button>
+</div>
+
+<style>
+.help{max-width:560px;margin:8px auto 40px;padding:0 16px;font-size:15px;color:var(--sub)}
+.help .lead{font-size:17px;color:var(--ink);margin:12px 0 6px;text-align:center}
+.help details{margin-top:14px}
+.help summary{cursor:pointer;color:var(--ink);padding:10px 0}
+.help details ul{margin-top:4px}
+.help ul{margin:0;padding-left:1.2em}
+kbd{font:13px/1 ui-monospace,monospace;border:1px solid var(--line);border-radius:4px;padding:2px 5px;background:var(--btn);color:var(--ink)}
+</style>
+<section class="help">
+  <!-- キーボード操作の説明（キー操作は無効化中）
+  <details>
+    <summary>キーボードで遊ぶ</summary>
+    <ul>
+      <li><kbd>←</kbd><kbd>→</kbd> 外周を回す、<kbd>↑</kbd><kbd>↓</kbd> 内周を回す</li>
+      <li>キーボードの4×4の格子が盤面に対応：外周は <kbd>2</kbd><kbd>3</kbd><kbd>R</kbd><kbd>F</kbd><kbd>C</kbd><kbd>X</kbd><kbd>A</kbd><kbd>Q</kbd>、内周は <kbd>W</kbd><kbd>E</kbd><kbd>D</kbd><kbd>S</kbd>、中心は <kbd>Space</kbd></li>
+      <li><kbd>Backspace</kbd> で1手戻す</li>
+    </ul>
+  </details>
+  -->
+</section>
+
+<script>
+{
+const NO=8, TAU=Math.PI*2;
+/* 内周のマス数はモードで変わる（ふつうは90°×4、Pop3 は60°×6）。setGeom で切り替える */
+let NI=4;
+/* Ring3 では外周のさらに外にリング（rim、16マス×22.5°）が1本増える。ふだんは NR=0 */
+let NR=0;
+const NS={outer:NO,inner:NI,rim:0}, ST={outer:TAU/NO,inner:TAU/NI,rim:TAU/16};
+/* 外周と内周の重なり：外周 k（45°）と内周 j が少しでも重なれば隣り合う。
+   OV[k]＝外周 k に接する内周、IV[j]＝内周 j に接する外周、SPAN(k,j)＝重なる角度の範囲（度、12時から時計回り） */
+const DO=360/NO;
+let DI=360/NI, OV=[], IV=[], RV=[], CELLS=[];
+/* 外のリング m が接する外周（外周1マスの外に2マスずつ並ぶ） */
+const RO=m=>Math.floor(m*NO/NR);
+const SPAN=(k,j)=>{const a=Math.max(k*DO,j*DI),b=Math.min((k+1)*DO,(j+1)*DI);return b-a>1e-6?[a,b]:null};
+function setGeom(ni,nr){
+  NI=ni;NS.inner=ni;ST.inner=TAU/ni;DI=360/ni;
+  NR=nr||0;NS.rim=NR;ST.rim=TAU/(NR||16);
+  RV=[...Array(NO)].map((_,k)=>[...Array(NR).keys()].filter(m=>RO(m)===k));
+  OV=[...Array(NO)].map((_,k)=>[...Array(NI).keys()].filter(j=>SPAN(k,j)));
+  IV=[...Array(NI)].map((_,j)=>[...Array(NO).keys()].filter(k=>SPAN(k,j)));
+  CELLS=[['c',0],...[...Array(NI).keys()].map(j=>['inner',j]),...[...Array(NO).keys()].map(k=>['outer',k]),...[...Array(NR).keys()].map(m=>['rim',m])];
+  if(typeof R!=='undefined'&&R)layout();
+}
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+let S,R,cx,cy,r0,r1,r2,r3,DPR=1,rafId=0;
+let st, over=false, small=false;
+const vis={inner:0,outer:0,rim:0}, snap={inner:null,outer:null,rim:null};
+let pops=[], drag=null, anim=null, animEnd=0;
+const SLIDE=150, POP=220;
+
+function layout(){
+  const avail=Math.min(window.innerWidth-56,window.innerHeight-200,NR?560:460);
+  S=small?240:Math.max(240,Math.floor(avail));
+  const d=window.devicePixelRatio||1;DPR=d;
+  cv.width=Math.round(S*d);cv.height=Math.round(S*d);cv.style.width=S+'px';cv.style.height=S+'px';
+  ctx.setTransform(d,0,0,d,0,0);
+  R=S/2;cx=R;cy=R;r2=R*.98;
+  /* 内周6マスのときは、外周との面積差を縮めるため内周を内外に少し広げる */
+  if(NI===6){r0=R*.24;r1=R*.64}else{r0=R*.27;r1=R*.6}
+  r3=r2;
+  /* Ring3：中心・内周・外周・外のリングの4段。外へ行くほど少し厚く */
+  if(NR){r0=R*.2;r1=R*.42;r2=R*.68;r3=R*.98}
+  requestDraw();
+}
+const clone=s=>({c:s.c,inner:s.inner.slice(),outer:s.outer.slice(),rim:(s.rim||[]).slice(),score:s.score,steps:s.steps,stage:s.stage});
+/* ステージ＝壁の配置。1が「つながる（壁なし）」、0が「壁あり」。位置は盤面に固定で、タイルはその上を回る
+   ob[k]: 外周 k と k+1 の境目 / ib[j]: 内周 j と j+1 の境目 / rad[k]: 外周 k とそれに重なる内周の境目 / cen[j]: 中心と内周 j の境目
+   （外周 k は12時から時計回り45°ずつ、内周 j は90°ずつ） */
+const STAGES={
+  A:{ob:[1,0,1,0,1,0,1,0],ib:[1,0,1,0],rad:[1,1,1,1,1,1,1,1],cen:[1,1,1,1]},
+  B:{ob:[1,0,1,0,1,0,1,1],ib:[1,0,1,0],rad:[1,1,1,1,1,1,1,0],cen:[0,1,1,1]},
+  T:{ob:[1,0,1,0,1,0,1,0],ib:[1,1,0,1,1,0],rad:[1,1,1,1,1,1,1,1],cen:[1,1,1,1,1,1],trio:1,ni:6},
+  /* Ring3：Original の外にリングを1本足す。外のリングは16マス。壁は1枚もない（どこでも隣とつながる）。
+     2:40% 3:30% 5:30% で出る。始めは内周に1枚、外周に2枚、外のリングに4枚（中心は空。ほかのモードは盤面全体に2枚）。rb[m]: 外のリング m と m+1 の境目 / rr[m]: 外のリング m と内側の外周の境目 */
+  R:{ob:[1,1,1,1,1,1,1,1],ib:[1,1,1,1],rad:[1,1,1,1,1,1,1,1],cen:[1,1,1,1],nr:16,
+     rb:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],rr:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],p235:1,startRings:{inner:1,outer:2,rim:4}}
+};
+/* モード名：A=Original、B=Hook（壁違い）、T=Pop3（内周6マス、2・3・4が出る。内周の壁は12時と6時）、R=Ring3（外にリングが1本増える。壁なし、2・3・5が出る） */
+const TRIO=()=>!!SG().trio;
+/* 3や5が出るモード（Pop3・Ring3）は、2の累乗でない数を案A2の系統で塗る */
+const ODD=()=>TRIO()||!!SG().p235;
+const SG=()=>STAGES[st&&st.stage]||STAGES.A;
+function newGame(stage){
+  const sg=STAGES[stage]?stage:((st&&st.stage)||'A');setGeom(STAGES[sg].ni||4,STAGES[sg].nr);
+  st={c:0,inner:Array(NI).fill(0),outer:Array(NO).fill(0),rim:Array(NR).fill(0),score:0,steps:0,stage:sg};
+  over=false;pops=[];anim=null;animEnd=0;
+  const sr=STAGES[sg].startRings;
+  if(sr){for(const r in sr)for(let i=0;i<sr[r];i++)spawn(r)}else{spawn();spawn()}
+  hideOv();ui();
+}
+/* タイルは合体と回転でしか動かないので、新しいタイルは盤面全体の空きマスにランダムで出す */
+/* ring を渡すと、そのリングの空きマスだけに出す（Ring3 の開始配置用） */
+function spawn(ring){
+  const e=CELLS.filter(c=>!get(c)&&(!ring||c[0]===ring));
+  if(!e.length)return false;
+  const c=e[Math.random()*e.length|0];{const r=Math.random();put(c,SG().p235?(r<.4?2:r<.7?3:5):TRIO()?(r<.5?2:r<.9?3:4):(r<.9?2:4))}   /* Ring3 は 2:40% 3:30% 5:30%、Pop3 は 2:50% 3:40% 4:10%、それ以外は 2:90% 4:10% */
+  pops.push({ring:c[0],i:c[1],t:Math.max(performance.now(),animEnd),k:'s'});
+  return true;
+}
+function rotate(ring,k){
+  const n=NS[ring],a=st[ring],b=Array(n).fill(0);
+  for(let i=0;i<n;i++)b[((i+k)%n+n)%n]=a[i];
+  if(a.every((v,i)=>v===b[i]))return false;
+  st[ring]=b;return true;
+}
+const get=([r,i])=>r==='c'?st.c:st[r][i];
+const put=([r,i],v)=>{if(r==='c')st.c=v;else st[r][i]=v};
+/* 合体できる隣り合い（外周ペア・内周ペア・内周と外周・中心と内周）でつながった、同じ数字のかたまり */
+function nbr([r,i]){
+  const g=SG(),n=[];
+  if(r==='c'){for(let j=0;j<NI;j++)if(g.cen[j])n.push(['inner',j]);return n}
+  if(r==='rim'){
+    if(g.rb[i])n.push(['rim',(i+1)%NR]);
+    if(g.rb[(i+NR-1)%NR])n.push(['rim',(i+NR-1)%NR]);
+    if(g.rr[i])n.push(['outer',RO(i)]);
+    return n;
+  }
+  if(r==='inner'){
+    if(g.cen[i])n.push(['c',0]);
+    if(g.ib[i])n.push(['inner',(i+1)%NI]);
+    if(g.ib[(i+NI-1)%NI])n.push(['inner',(i+NI-1)%NI]);
+    for(const k of IV[i])if(g.rad[k])n.push(['outer',k]);
+    return n;
+  }
+  if(g.ob[i])n.push(['outer',(i+1)%NO]);
+  if(g.ob[(i+NO-1)%NO])n.push(['outer',(i+NO-1)%NO]);
+  if(g.rad[i])for(const j of OV[i])n.push(['inner',j]);
+  if(NR)for(const m of RV[i])if(g.rr[m])n.push(['rim',m]);
+  return n;
+}
+function comp(start){
+  const v=get(start), seen=new Set([start.join()]), q=[start], res=[];
+  while(q.length){const c=q.shift();res.push(c);
+    for(const n of nbr(c)){const k=n.join();if(!seen.has(k)&&get(n)===v){seen.add(k);q.push(n)}}}
+  return res;
+}
+/* タップ：つながった同じ数字が2枚以上あれば、タップしたマスへ全部集めて合計値にする */
+function tapCell(cell){
+  if(!get(cell))return false;
+  const C=comp(cell);
+  if(C.length<2)return false;
+  const v=get(cell), K=cell.join(), others=C.filter(c=>c.join()!==K), all=[cell,...others];
+  others.forEach(c=>put(c,0));put(cell,v*C.length);st.score+=v*C.length;
+  const now=performance.now();
+  anim={t0:now,cells:all,moves:all.map((c,i)=>({src:i,dst:0,v}))};animEnd=now+SLIDE;
+  pops.push({ring:cell[0],i:cell[1],t:animEnd,k:'m'});
+  return true;
+}
+function act(fn){
+  anim=null;animEnd=0;
+  if(!fn())return false;
+  /* 新しいタイルが出た手だけステップに数える（満杯での回転は数えない） */
+  if(spawn())st.steps++;ui();
+  if(isOver()){over=true;showOv('GAME OVER',`${st.score} points / ${st.steps} steps`);$('share').hidden=false}
+  save();
+  return true;
+}
+/* 盤面が埋まっていても、回転で作れる並びのどこかで合体できれば続行 */
+function isOver(){
+  const o=st.outer,n=st.inner,m=st.rim;
+  if(!st.c||n.includes(0)||o.includes(0)||m.includes(0)){
+    /* 空きがあっても、回しても何も変わらず合体もできなければ終了 */
+    const moves=r=>st[r].some((v,i,a)=>v!==a[(i+1)%a.length]);
+    return !moves('outer')&&!moves('inner')&&!moves('rim')&&!CELLS.some(c=>get(c)&&comp(c).length>1);
+  }
+  if(n.includes(st.c))return false;
+  if(n.some(v=>o.includes(v)))return false;
+  if(n.some((v,i)=>v===n[(i+1)%NI]))return false;
+  /* 外のリング：外周とは回せばどの組でも合わせられる。リング内は隣どうし */
+  if(NR&&(o.some(v=>m.includes(v))||m.some((v,i)=>v===m[(i+1)%NR])))return false;
+  return !o.some((v,i)=>v===o[(i+1)%NO]);
+}
+function ui(){
+  {const m=document.getElementById('modeName');if(m)m.textContent=modeName()}
+  $('score').textContent=st.score;$('steps').textContent=st.steps;
+  requestDraw();
+}
+function showOv(t,s){$('ovt').textContent=t;$('ovs').textContent=s;$('ov').classList.add('show')}
+function hideOv(){$('ov').classList.remove('show');$('share').hidden=true;$('sharePop2').hidden=true}
+
+/* ---------- 描画 ---------- */
+/* 背景 hsl(h s% l%) に対して、濃い文字（#2a2620）と白のどちらがコントラスト比で読みやすいか */
+function inkOn(h,s,l){
+  s/=100;l/=100;const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1))};
+  const lin=c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4,Y=.2126*lin(f(0))+.7152*lin(f(8))+.0722*lin(f(4));
+  const Yd=.0198;/* #2a2620 の相対輝度 */
+  return (Y+.05)/(Yd+.05)>=1.05/(Y+.05)?'#2a2620':'#fff';
+}
+/* Ring3 の色：系統なしで、盤面によく出る数（2〜128）を互いに見分けやすい色に1つずつ決めている。/d は濃い文字、ほかは白文字 */
+const R3C={2:'#ecdeaa/d',3:'#8dc9ff/d',4:'#e28993/d',5:'#8cdba2/d',6:'#ae90cc/d',8:'#ec8e0e/d',9:'#2464a9',10:'#fab7e9/d',12:'#14989b/d',15:'#1e8c56',16:'#ba4505',18:'#76654a',20:'#7879c3',24:'#99820e/d',25:'#076071',30:'#9b917f/d',32:'#493594',36:'#772a4a',40:'#90327f',48:'#0f7360',60:'#2a6043',64:'#725100',72:'#78412c',80:'#434c85',96:'#742264',120:'#556b1f',128:'#a3303c'};
+function col(v){
+  const e=Math.log2(v);
+  if(SG().p235){const c=R3C[v];if(c)return {f:c.slice(0,7),t:c.endsWith('/d')?'#2a2620':'#fff'};
+    /* 表にない数（まれ）：色相を大きく飛ばした深い色 */
+    return {f:`hsl(${Math.round(v*137.508)%360} 42% 34%)`,t:'#fff'}}
+  /* Pop3 と Ring3 だけ、3の列（3, 6, 12…）を別系統で塗る（ほかのモードでは今までどおり灰色の半端な数）：2の列と同じ色相の流れ（3は2と4の間）で、淡いトーン。
+     3と6だけ色相をもう半段進めて少し鮮やかにし、2・4と見分けやすくする。12以降は少し暗くして白文字 */
+  const n=Math.log2(v/3);
+  if(ODD()&&Number.isInteger(n)&&n>=0){const e2=e+(v<=6?0.45:0),h=(28+e2*31)%360,l0=e<=2?78:Math.max(42,64-e*1.6),s0=e<=2?40:72,w=v>=12;
+    return {f:`hsl(${h} ${Math.max(30,s0-25)+(v<=6?15:0)}% ${Math.min(88,l0+14)-(w?12:0)}%)`,t:w?'#fff':'#2a2620'}}
+  /* Pop3 と Ring3 だけ、2の累乗でも3の列でもない数を、奇数部（2で割り切れるだけ割った残り）の系統で塗る（案A2）。色相は大きさで決める。
+     9系（9, 18, 36…）は中間のくすみ、27系（27, 54…、81系以上も含む）はそれより深く灰色寄り、5・7などが入る系統（10, 14, 15…）は灰色寄り。
+     文字は18以上なら白、それより小さい数は濃い色と白のうち背景との差が大きい方 */
+  if(ODD()&&!Number.isInteger(e)){let o=v,t=0;while(o%2===0)o/=2;while(o%3===0){o/=3;t++}
+    const h=(28+e*31)%360,[s,l]=o!==1?[14,42]:t>=3?[24,29]:[40,46];
+    return {f:`hsl(${h} ${s}% ${l}%)`,t:v>=18?'#fff':inkOn(h,s,l)}}
+  if(!Number.isInteger(e))return {f:`hsl(${(28+e*31)%360} 10% 40%)`,t:'#f2f2f2'};
+  const h=(28+e*31)%360, l=e<=2?78:Math.max(42,64-e*1.6), s=e<=2?40:72;
+  return {f:`hsl(${h} ${s}% ${l}%)`,t:e<=2?'#2a2620':'#fff'};
+}
+function wedge(ri,ro,a0,a1,pad){
+  const po=pad/ro, pi=pad/Math.max(ri,1);
+  ctx.beginPath();
+  ctx.arc(cx,cy,ro-pad/2,a0+po,a1-po);
+  ctx.arc(cx,cy,ri+pad/2,a1-pi,a0+pi,true);
+  ctx.closePath();
+}
+/* 拡大率と、合体直後の白い光の強さ */
+function popF(ring,i,now){
+  for(const p of pops){if(p.ring!==ring||p.i!==i)continue;
+    const t=(now-p.t)/POP; if(t>=1)continue;
+    if(t<0)return p.k==='s'?{f:0,fl:0}:{f:1,fl:0};
+    return p.k==='s'?{f:.35+.65*t,fl:0}:{f:1+.2*Math.sin(t*Math.PI),fl:.6*(1-t)};}
+  return {f:1,fl:0};
+}
+const hidden=(ring,i,now)=>anim&&now<animEnd&&anim.cells.some(c=>c[0]===ring&&c[1]===i);
+/* セルの形（内径・外径・中心角・半角）と文字位置。中心は円として扱う */
+function geom(cell,toward){
+  const [r,i]=cell;
+  if(r==='c')return{ri:0,ro:r0,a:toward,ha:Math.PI,lx:cx,ly:cy,fs:fsR('c')};
+  const a=(r==='rim'?angR(i):r==='outer'?angO(i):angI(i))+vis[r], ri=r==='rim'?r2:r==='outer'?r1:r0, ro=r==='rim'?r3:r==='outer'?r2:r1, m=(ri+ro)/2;
+  return{ri,ro,a,ha:ST[r]/2,lx:cx+Math.cos(a)*m,ly:cy+Math.sin(a)*m,fs:fsR(r)};
+}
+/* 合体できる隣り合い（外周ペア・内周と外周・中心と内周）は、区切りを同じ色で埋めてつなげて見せる */
+function bridges(now){
+  if(anim&&now<animEnd)return;
+  const pad=Math.max(2,R*.022), ok=(r,i)=>popF(r,i,now).f===1;
+  const paint=v=>{ctx.fillStyle=col(v).f;ctx.fill()};
+  const strip=(ri,ro,a0,a1)=>{ctx.beginPath();ctx.arc(cx,cy,ro,a0,a1);ctx.arc(cx,cy,ri,a1,a0,true);ctx.closePath()};
+  const O=st.outer,I=st.inner,g=SG();
+  if(vis.outer===0)for(let k=0;k<NO;k++){
+    if(!g.ob[k])continue;const k1=(k+1)%NO,a=O[k];
+    if(!a||a!==O[k1]||!ok('outer',k)||!ok('outer',k1))continue;
+    const tb=((k+1)*DO)%360, j=Math.floor(tb/DI)%NI, deep=tb%DI>1e-6&&g.rad[k]&&g.rad[k1]&&I[j]===a&&vis.inner===0;
+    const ang=-Math.PI/2+(k+1)*ST.outer, ro=r2-pad/2, ri=deep?r1-pad/2-1:r1+pad/2, dO=(pad+2)/ro, dI=(pad+2)/(r1+pad/2);
+    ctx.beginPath();ctx.arc(cx,cy,ro,ang-dO,ang+dO);ctx.arc(cx,cy,ri,ang+dI,ang-dI,true);ctx.closePath();
+    paint(a,r1,r2);
+  }
+  if(vis.inner===0)for(let j=0;j<NI;j++){
+    if(!g.ib[j])continue;const j1=(j+1)%NI,a=I[j];
+    if(!a||a!==I[j1]||!ok('inner',j)||!ok('inner',j1))continue;
+    const deep=g.cen[j]&&g.cen[j1]&&st.c===a;
+    const ang=-Math.PI/2+(j+1)*ST.inner, ro=r1-pad/2, ri=deep?r0-pad-1:r0+pad/2, dO=(pad+2)/ro, dI=(pad+2)/(r0+pad/2);
+    ctx.beginPath();ctx.arc(cx,cy,ro,ang-dO,ang+dO);ctx.arc(cx,cy,ri,ang+dI,ang-dI,true);ctx.closePath();
+    paint(a,r0,r1);
+  }
+  if(vis.outer===0&&vis.inner===0)for(let k=0;k<NO;k++)for(const j of OV[k]){
+    const v=O[k];if(!g.rad[k]||!v||v!==I[j]||!ok('outer',k)||!ok('inner',j))continue;
+    /* 外周1マスが内周2マスにまたがり、内周どうしもつながっているときは、境目の側を詰めずに帯をつなげる
+       （詰めると、内周の境目と溝が交わる角に小さな黒い点が残る） */
+    const [d0,d1]=SPAN(k,j),e=pad/r1,jl=(j+NI-1)%NI,jr=(j+1)%NI;
+    const joinL=d0>k*DO+1e-6&&g.ib[jl]&&I[jl]===v&&ok('inner',jl), joinR=d1<(k+1)*DO-1e-6&&g.ib[j]&&I[jr]===v&&ok('inner',jr);
+    const ov=1/r1;   /* つなげる側は少しだけ重ねて、継ぎ目の細い線を消す */
+    const a0=-Math.PI/2+d0*Math.PI/180+(joinL?-ov:e),a1=-Math.PI/2+d1*Math.PI/180-(joinR?-ov:e);
+    if(a1>a0){strip(r1-pad/2-1,r1+pad/2+1,a0,a1);paint(v,r1-pad,r1+pad)}
+  }
+  /* 外のリング：リング内の組と、外周との境目 */
+  if(NR&&vis.rim===0){const M=st.rim;
+    for(let m=0;m<NR;m++){
+      if(!g.rb[m])continue;const m1=(m+1)%NR,a=M[m];
+      if(!a||a!==M[m1]||!ok('rim',m)||!ok('rim',m1))continue;
+      const k=RO(m),deep=RO(m1)===k&&g.rr[m]&&g.rr[m1]&&O[k]===a&&vis.outer===0;
+      const ang=-Math.PI/2+(m+1)*ST.rim, ro=r3-pad/2, ri=deep?r2-pad/2-1:r2+pad/2, dO=(pad+2)/ro, dI=(pad+2)/(r2+pad/2);
+      ctx.beginPath();ctx.arc(cx,cy,ro,ang-dO,ang+dO);ctx.arc(cx,cy,ri,ang+dI,ang-dI,true);ctx.closePath();paint(a);
+    }
+    if(vis.outer===0)for(let m=0;m<NR;m++){
+      const k=RO(m),v=M[m];if(!g.rr[m]||!v||v!==O[k]||!ok('rim',m)||!ok('outer',k))continue;
+      const e=pad/r2,a0=-Math.PI/2+m*ST.rim+e,a1=-Math.PI/2+(m+1)*ST.rim-e;
+      strip(r2-pad/2-1,r2+pad/2+1,a0,a1);paint(v);
+    }}
+  if(vis.inner===0&&st.c&&ok('c',0))for(let j=0;j<NI;j++){
+    if(!g.cen[j]||I[j]!==st.c||!ok('inner',j))continue;
+    const a=angI(j),h=ST.inner/2-pad/r0;
+    strip(r0-pad-1,r0+pad/2+1,a-h,a+h);paint(st.c,r0-pad,r0+pad);
+  }
+}
+function drawMoves(now){
+  if(!anim||now>=animEnd)return;
+  const t=Math.min(1,(now-anim.t0)/SLIDE), e=1-(1-t)**3, pad=Math.max(2,R*.022), L=(a,b)=>a+(b-a)*e;
+  const cells=anim.cells, base=geom(cells[1],0).a;
+  for(const m of anim.moves){
+    const A=geom(cells[m.src],base), B=geom(cells[m.dst],base), c=col(m.v);
+    const ri=L(A.ri,B.ri), ro=L(A.ro,B.ro), a=L(A.a,B.a), ha=L(A.ha,B.ha);
+    if(ha>Math.PI*.98){ctx.beginPath();ctx.arc(cx,cy,ro-pad,0,TAU)}else wedge(ri,ro,a-ha,a+ha,pad);
+    ctx.fillStyle=c.f;ctx.globalAlpha=m.src===m.dst?1:.95;ctx.fill();ctx.globalAlpha=1;
+    label(m.v,L(A.lx,B.lx),L(A.ly,B.ly),L(A.fs,B.fs),c.t);
+  }
+}
+function label(v,x,y,size,c){
+  const txt=String(v);
+  const f=size*(txt.length>=4?.66:txt.length===3?.8:1);
+  ctx.fillStyle=c;ctx.font=`800 ${f}px "M PLUS 1p",system-ui,sans-serif`;
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,x,y+f*.04);
+}
+const angO=k=>-Math.PI/2+(k+.5)*ST.outer, angI=j=>-Math.PI/2+(j+.5)*ST.inner, angR=m=>-Math.PI/2+(m+.5)*ST.rim;
+/* 文字の大きさ。Ring3 は段が細いので少し小さく */
+const fsR=r=>R*(NR?{c:.13,inner:.11,outer:.11,rim:.1}[r]:{c:.17,inner:.14,outer:.13}[r]);
+function drawRing(ring,ri,ro,now){
+  const off=vis[ring], pad=Math.max(2,R*.022), arr=st[ring], step=ST[ring];
+  for(let i=0;i<arr.length;i++){
+    const am=-Math.PI/2+(i+.5)*step+off, hid=hidden(ring,i,now), v=hid?0:arr[i];
+    const p=v?popF(ring,i,now):{f:1,fl:0}, show=v&&p.f>0, f=show?p.f:1, mid=(ri+ro)/2, hw=(ro-ri)/2*f, ha=step/2*f;
+    wedge(mid-hw,mid+hw,am-ha,am+ha,pad);
+    if(show){const c=col(v);ctx.fillStyle=c.f;ctx.fill();
+      if(p.fl){ctx.fillStyle=`rgba(255,255,255,${p.fl})`;ctx.fill()}
+      label(v,cx+Math.cos(am)*mid,cy+Math.sin(am)*mid,fsR(ring),c.t);
+    }else{ctx.fillStyle='#16171c';ctx.fill()}
+  }
+}
+function draw(now){
+  /* 描画の倍率を毎フレーム設定し直す。スマホでアプリを裏に回すとキャンバスの描画状態が初期化され、
+     倍率が外れて盤面が左上に小さく描かれることがあるため。画面の倍率自体が変わっていたら作り直す */
+  if((window.devicePixelRatio||1)!==DPR||cv.width!==Math.round(S*DPR))layout();
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.clearRect(0,0,S,S);
+  const g=ctx.createRadialGradient(cx,cy,0,cx,cy,R);g.addColorStop(0,'#1b1c22');g.addColorStop(1,'#08080b');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.fill();
+  for(const ring of ['inner','outer','rim']){const sn=snap[ring];
+    if(sn){const t=Math.min(1,(now-sn.t)/160);vis[ring]=sn.from*(1-(1-(1-t)**3));if(t>=1){vis[ring]=0;snap[ring]=null}}}
+  if(NR)drawRing('rim',r2,r3,now);
+  drawRing('outer',r1,r2,now);
+  drawRing('inner',r0,r1,now);
+  /* 越えられない壁（ペアの境目）は、明るい灰色の盛り上がった棒で描く。
+     数字が違うだけの境目は、暗い細い溝のまま */
+  const cv0=hidden('c',0,now)?0:st.c, p=cv0?popF('c',0,now):{f:1,fl:0}, show=cv0&&p.f>0;
+  ctx.beginPath();ctx.arc(cx,cy,(r0-Math.max(2,R*.022))*(show?p.f:1),0,TAU);
+  if(show){const c=col(cv0);ctx.fillStyle=c.f;ctx.fill();
+    if(p.fl){ctx.fillStyle=`rgba(255,255,255,${p.fl})`;ctx.fill()}
+    label(cv0,cx,cy,fsR('c'),c.t)}
+  else{ctx.fillStyle='#16171c';ctx.fill()}
+  bridges(now);
+  drawMoves(now);
+  /* 柵：全部を1つの図形にまとめて、影→輪郭→本体→ハイライトの順に一度ずつ塗る。
+     こうすると継ぎ目で重ならず、1本につながった柵に見える。合体のつながりより後に描く */
+  {const sg=SG(),Wb=Math.max(4,R*.04),W=Wb*1.4;
+   const A=t=>-Math.PI/2+t, mo=k=>(k%NO+NO)%NO, mi=j=>(j%NI+NI)%NI;
+   const radAt=t=>{const d=(t*DO)%360;return d%DI===0&&!sg.ib[mi(d/DI-1)]};   /* 外周の境目 t に内周の柵が続くか */
+   const segs=[];
+   const line=(a,ra,rb)=>segs.push(()=>{ctx.moveTo(cx+Math.cos(a)*ra,cy+Math.sin(a)*ra);ctx.lineTo(cx+Math.cos(a)*rb,cy+Math.sin(a)*rb)});
+   const arc=(r,a0,a1)=>segs.push(()=>{ctx.moveTo(cx+Math.cos(a0)*r,cy+Math.sin(a0)*r);ctx.arc(cx,cy,r,a0,a1)});
+   for(let k=0;k<NO;k++)if(!sg.ob[k])line(A((k+1)*ST.outer),r1,NR?r2:r2+R*.01);
+   if(NR)for(let m=0;m<NR;m++)if(!sg.rb[m])line(A((m+1)*ST.rim),r2,r3+R*.01);
+   for(let j=0;j<NI;j++)if(!sg.ib[j]){const tIn=!sg.cen[j]||!sg.cen[mi(j+1)];line(A((j+1)*ST.inner),tIn?r0:r0+R*.01,r1)}
+   const free=r=>W*.9/r;   /* ほかの柵とつながらない端は、仕切りの線にかからないよう少し短く */
+   for(let k=0;k<NO;k++)if(!sg.rad[k]){
+     const t0=!sg.ob[mo(k-1)]||radAt(k)||!sg.rad[mo(k-1)], t1=!sg.ob[k]||radAt(k+1)||!sg.rad[mo(k+1)];
+     arc(r1,A(k*ST.outer)+(t0?0:free(r1)),A((k+1)*ST.outer)-(t1?0:free(r1)))}
+   for(let j=0;j<NI;j++)if(!sg.cen[j]){
+     const t0=!sg.ib[mi(j-1)]||!sg.cen[mi(j-1)], t1=!sg.ib[j]||!sg.cen[mi(j+1)];
+     arc(r0,A(j*ST.inner)+(t0?0:free(r0)),A((j+1)*ST.inner)-(t1?0:free(r0)))}
+   if(segs.length){
+     ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+     const path=()=>{ctx.beginPath();for(const f of segs)f()};
+     [[W+2,'#1d1f24',true],[W,'#9a9fa9'],[Math.max(1,W*.25),'#d0d3d9']].forEach(([w,c,sh])=>{
+       ctx.save();
+       if(sh){ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=W*.9;ctx.shadowOffsetX=W*.25;ctx.shadowOffsetY=W*.35}
+       ctx.lineWidth=w;ctx.strokeStyle=c;path();ctx.stroke();ctx.restore()});
+     ctx.restore()}}
+  pops=pops.filter(q=>now-q.t<POP);
+  if(anim&&now>=animEnd)anim=null;
+  /* 動いているもの（合体・出現・回転の吸い付き）があるときだけ次のフレームを描く */
+  if(anim||pops.length||snap.inner||snap.outer||snap.rim)requestDraw();
+}
+/* 省電力：盤面は変化があったときだけ描き直す。止まって考えている間は描画しない */
+function requestDraw(){if(!rafId)rafId=requestAnimationFrame(t=>{rafId=0;draw(t)})}
+
+/* ---------- 入力 ---------- */
+function pt(e){const b=cv.getBoundingClientRect();const x=e.clientX-b.left,y=e.clientY-b.top;return{x,y,d:Math.hypot(x-cx,y-cy),a:Math.atan2(y-cy,x-cx)}}
+const outAt=a=>((Math.floor((a+Math.PI/2)/ST.outer)%NO)+NO)%NO;
+cv.addEventListener('pointerdown',e=>{
+  if($('ov').classList.contains('show'))return;
+  const p=pt(e);if(p.d>R)return;
+  drag={p0:p,mode:null,ring:p.d<r0?null:p.d<r1?'inner':(NR&&p.d>=r2)?'rim':'outer',last:p.a,acc:0,k:outAt(p.a)};
+  cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointermove',e=>{
+  if(!drag)return;const p=pt(e),p0=drag.p0,dx=p.x-p0.x,dy=p.y-p0.y;
+  if(!drag.mode&&Math.hypot(dx,dy)>8){
+    if(p0.d<4){drag.mode='none';return}
+    const ux=(p0.x-cx)/p0.d,uy=(p0.y-cy)/p0.d,rad=dx*ux+dy*uy,tan=-dx*uy+dy*ux;
+    if(Math.abs(tan)>Math.abs(rad)&&drag.ring){drag.mode='rot';snap[drag.ring]=null}
+    else drag.mode='none';
+  }
+  if(drag.mode==='rot'){let da=p.a-drag.last;if(da>Math.PI)da-=TAU;if(da<-Math.PI)da+=TAU;drag.acc+=da;drag.last=p.a;vis[drag.ring]=drag.acc;requestDraw()}
+});
+function endDrag(){
+  if(!drag)return;const d=drag;drag=null;
+  if(d.mode==='rot'){
+    const step=ST[d.ring],k=Math.round(d.acc/step);let rest=d.acc;
+    /* 回しても並びが変わらない（全部同じ数字・空）ときも、手数は数えずに見た目だけ回った位置で止める */
+    if(k%NS[d.ring]!==0){act(()=>rotate(d.ring,k));rest=d.acc-k*step}
+    vis[d.ring]=rest;snap[d.ring]={from:rest,t:performance.now()};
+  }else if(!d.mode){
+    const cell=d.ring==='outer'?['outer',d.k]:d.ring==='rim'?['rim',((Math.floor((d.p0.a+Math.PI/2)/ST.rim)%NR)+NR)%NR]:d.ring==='inner'?['inner',((Math.floor((d.p0.a+Math.PI/2)/ST.inner)%NI)+NI)%NI]:['c',0];
+    act(()=>tapCell(cell));
+  }
+  requestDraw();
+}
+cv.addEventListener('pointerup',endDrag);
+cv.addEventListener('pointercancel',endDrag);
+/* キーボード操作は連打を招くので無効化（残しておく）
+( キーボードの4×4の格子を盤面に見立てる：内側の w e s d が内周、まわりの8キーが外周、スペースが中心
+   1 2 3 4
+   q w e r
+   a s d f
+   z x c v   （四隅の 1 4 v z は外周ペアの真ん中なので未割り当て） )
+const TAPKEY={Digit3:['outer',0],KeyR:['outer',1],KeyF:['outer',2],KeyC:['outer',3],KeyX:['outer',4],KeyA:['outer',5],KeyQ:['outer',6],Digit2:['outer',7],
+  KeyE:['inner',0],KeyD:['inner',1],KeyS:['inner',2],KeyW:['inner',3],Space:['c',0]};
+window.addEventListener('keydown',e=>{
+  if($('ov').classList.contains('show'))return;
+  const rk={ArrowLeft:['outer',-1],ArrowRight:['outer',1],ArrowDown:['inner',-1],ArrowUp:['inner',1]}[e.key];
+  if(rk){e.preventDefault();const [r,k]=rk;
+    ( 回した後の並びを、回す前の見た目の位置から滑らかに回し込む )
+    if(act(()=>rotate(r,k))){const from=vis[r]-k*ST[r];vis[r]=from;snap[r]={from,t:performance.now()}}}
+  else if(TAPKEY[e.code]){e.preventDefault();act(()=>tapCell(TAPKEY[e.code]))}
+});
+*/
+
+
+/* ---------- プレイ結果の共有（文面コピー・画像コピー） ---------- */
+const SAVE_KEY='mergial-sharex.save.v1';/* 試作版：公開版と別の保存キー */
+/* 旧名（Dial to Fuse）時代の保存データ。見つかったら新しいキーへ1回だけ移す */
+const OLD_SAVE_KEY='mergial-sharex.old.unused';
+const SHARE_URL='https://yagi.github.io/mergial';
+const maxTile=()=>Math.max(st.c,...st.inner,...st.outer,...st.rim);
+/* 共有に載せるモード名（Original のときは付けない） */
+const MODE_NAME={B:'Hook',T:'Pop3',R:'Ring3'};
+const modeName=()=>MODE_NAME[st&&st.stage]||'';
+const resultText=()=>`Mergial${modeName()?' '+modeName():''}\n${st.score} points / ${st.steps} steps (max ${maxTile()})\n#Mergial`+(SHARE_URL?`\n${SHARE_URL}`:'');
+/* Copied! などを少し見せてから、共有メニューごと閉じる */
+function flash(btn,msg){const t=btn.dataset.t||(btn.dataset.t=btn.textContent);btn.textContent=msg;
+  setTimeout(()=>{const pop=btn.closest('.sharepop');if(pop)pop.hidden=true;btn.textContent=t},900)}
+function openShot({img,text,msg,link}){
+  $('shotA').hidden=!link;if(link)$('shotA').href=link;
+  $('shotImg').hidden=!img;if(img)$('shotImg').src=img;
+  $('shotTxt').hidden=!text;if(text){$('shotTxt').value=text}
+  $('shotMsg').textContent=msg;$('shot').hidden=false;
+  if(text){$('shotTxt').focus();$('shotTxt').select()}
+}
+$('shotX').addEventListener('click',()=>{$('shot').hidden=true});
+async function copyText(btn){
+  const t=resultText();
+  try{await navigator.clipboard.writeText(t);flash(btn,'Copied!')}
+  catch(e){openShot({text:t,msg:'Copy the text above'})}
+}
+$('cpT').addEventListener('click',e=>{e.stopPropagation();copyText($('cpT'))});
+/* 結果カード画像：盤面＋タイトル＋点数を1枚の横長画像にまとめる */
+function resultCard(){
+  const W=1200,H=630,c=document.createElement('canvas');c.width=W;c.height=H;
+  const g=c.getContext('2d'),F='"M PLUS 1p",system-ui,sans-serif';
+  g.fillStyle='#111216';g.fillRect(0,0,W,H);
+  const B=540,bx=50,by=(H-B)/2;
+  g.fillStyle='#0a0a0c';g.beginPath();g.arc(bx+B/2,by+B/2,B/2+14,0,Math.PI*2);g.fill();
+  g.strokeStyle='#3a3c43';g.lineWidth=3;g.stroke();
+  g.drawImage(cv,bx,by,B,B);
+  const x=660;g.textBaseline='alphabetic';
+  g.fillStyle='#e6e4de';g.font=`800 64px ${F}`;g.fillText('Mergial',x,170);
+  /* モード名はタイトルの右に少し小さく */
+  if(modeName()){const tw=g.measureText('Mergial').width;g.font=`700 28px ${F}`;g.fillStyle='#9a9ca3';g.fillText(modeName(),x+tw+12,170)}
+  /* 終了時か途中かを示すラベル */
+  if(over){g.fillStyle='#c4827d';g.font=`700 28px ${F}`;g.fillText('GAME OVER',x+2,218)}
+  else{g.fillStyle='#9a9ca3';g.font=`700 28px ${F}`;g.fillText('IN PROGRESS',x+2,218)}
+  /* 数字の右に単位を並べる（数字の大きさはそのまま、単位は30px） */
+  const num=(v,font,color,label,lf,gap,y)=>{g.fillStyle=color;g.font=font;g.fillText(v,x,y);const w=g.measureText(v).width;
+    g.fillStyle='#9a9ca3';g.font=`700 ${lf}px ${F}`;g.fillText(label,x+w+gap,y)};
+  num(String(st.score),`800 88px ${F}`,'#fff','points',30,9,330);
+  num(String(st.steps),`700 44px ${F}`,'#e6e4de','steps',22,7,405);
+  if(SHARE_URL){g.fillStyle='#e6e4de';g.font=`400 22px ${F}`;g.fillText(SHARE_URL.replace(/^https?:\/\//,''),x,500)}
+  return c;
+}
+async function copyImage(btn){
+  const card=resultCard();
+  try{
+    if(!window.ClipboardItem||!navigator.clipboard?.write)throw new Error('no');
+    await navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(r=>card.toBlob(r,'image/png'))})]);
+    flash(btn,'Copied!');
+  }catch(e){openShot({img:card.toDataURL('image/png'),msg:'Long-press or right-click to save'})}
+}
+$('cpI').addEventListener('click',e=>{e.stopPropagation();copyImage($('cpI'))});
+/* 画像を保存：スマホは共有シートから「画像を保存」、PCはPNGをダウンロード。どちらも無理なら長押し保存の画面 */
+async function saveImage(btn){
+  const card=resultCard(),name=`mergial-${st.score}.png`;
+  try{
+    const blob=await new Promise((r,j)=>card.toBlob(b=>b?r(b):j(new Error('blob')),'image/png'));
+    const file=new File([blob],name,{type:'image/png'});
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){
+      try{await navigator.share({files:[file]})}catch(e){if(e&&e.name==='AbortError')return;throw e}
+      return;
+    }
+    /* 埋め込み表示（iframe）ではダウンロードが止められることがあるので、保存用の画面を出す */
+    if(window.top!==window)throw new Error('framed');
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);flash(btn,'Saved!');
+  }catch(e){openShot({img:card.toDataURL('image/png'),msg:'Long-press or right-click to save'})}
+}
+$('cpS').addEventListener('click',e=>{e.stopPropagation();saveImage($('cpS'))});
+/* ---------- X へのシェア（テキスト＋画像） ----------
+   スマホ：共有シートに画像だけを渡し、X を選んでもらう（X の投稿画面を直接は開けない）。
+     iOS は画像とテキストを一緒に渡すと画像が落ちるため、テキストは付けない
+   PC：画像をクリップボードへ入れてから、X の投稿画面（テキスト入り）を新しいタブで開く。画像は貼り付け */
+const xIntent=t=>'https://x.com/intent/tweet?text='+encodeURIComponent(t);
+/* toBlob を待たずに作る（共有シートやクリップボードを、押した直後のうちに呼ぶため） */
+function cardBlob(card){const b=atob(card.toDataURL('image/png').split(',')[1]),u=new Uint8Array(b.length);
+  for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Blob([u],{type:'image/png'})}
+const labLog=m=>{const el=document.getElementById('labLog');if(el){const d=new Date();el.textContent=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')} ${m}\n`+el.textContent}};
+/* Twitter はリンクそのもの：押すと文面入りの投稿画面が開く（埋め込み表示でも開ける）。
+   スマホで共有シートが使えるときだけ、リンクを止めて画像を共有シートへ渡す */
+function shareX(e,btn){
+  e.stopPropagation();
+  const card=resultCard(),text=resultText(),blob=cardBlob(card),file=new File([blob],`mergial-${st.score}.png`,{type:'image/png'});
+  btn.href=xIntent(text);
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){
+    e.preventDefault();labLog('共有シート（画像だけ）を開きます');
+    navigator.share({files:[file]}).then(()=>{labLog('共有シートが「送った」と返しました');const pop=btn.closest('.sharepop');if(pop)pop.hidden=true})
+      .catch(err=>{labLog(`共有シートが止まりました：${err&&err.name||err}`);if(err&&err.name==='AbortError')return;
+        openShot({img:card.toDataURL('image/png'),text,msg:'Save the image, copy the text, then post on Twitter',link:xIntent(text)})});
+    return;
+  }
+  /* 共有シートが使えない（PC、埋め込み表示など）：画像をクリップボードへ入れつつ、リンクで投稿画面を開く */
+  labLog(navigator.share?'共有シートでファイルを渡せないと判定：投稿画面を開きます':'共有シートが使えない画面：投稿画面を開きます');
+  try{if(window.ClipboardItem&&navigator.clipboard?.write)navigator.clipboard.write([new ClipboardItem({'image/png':blob})])
+    .then(()=>labLog('画像をクリップボードに入れました（投稿画面で貼り付け）'),err=>labLog(`画像のコピーに失敗：${err&&err.name||err}`));
+    else labLog('この画面では画像をコピーできません')}catch(err){labLog(`画像のコピーに失敗：${err&&err.name||err}`)}
+  const pop=btn.closest('.sharepop');setTimeout(()=>{if(pop)pop.hidden=true},300);
+}
+$('cpPX').addEventListener('click',e=>shareX(e,$('cpPX')));
+$('spPX').addEventListener('click',e=>shareX(e,$('spPX')));
+/* 途中経過の共有：右上のアイコンから、いつでも Copy Text / Copy Image / Save Image As... */
+const sp=$('sharePop');
+$('shareBtn').addEventListener('click',e=>{e.stopPropagation();sp.hidden=!sp.hidden});
+$('spT').addEventListener('click',e=>{e.stopPropagation();copyText($('spT'))});
+$('spI').addEventListener('click',e=>{e.stopPropagation();copyImage($('spI'))});
+$('spS').addEventListener('click',e=>{e.stopPropagation();saveImage($('spS'))});
+/* GAME OVER 時：Share を押すと同じ3択を出す */
+const sp2=$('sharePop2');
+$('cpSh').addEventListener('click',e=>{e.stopPropagation();sp2.hidden=!sp2.hidden});
+document.addEventListener('click',e=>{
+  if(!sp.hidden&&!sp.contains(e.target))sp.hidden=true;
+  if(!sp2.hidden&&!sp2.contains(e.target))sp2.hidden=true;
+});
+/* 説明カード：タイトル脇の ? から広がって出てきて、閉じると ? へ吸い込まれる */
+const intro=$('intro'), card=$('card'), titleBtn=$('title');
+function toTitle(){
+  const c=card.getBoundingClientRect(), h=titleBtn.getBoundingClientRect();
+  const dx=(h.left+h.width/2)-(c.left+c.width/2), dy=(h.top+h.height/2)-(c.top+c.height/2);
+  return `translate(${dx}px,${dy}px) scale(${Math.max(.05,h.width/c.width)})`;
+}
+function hideIntro(){
+  if(intro.hidden||intro.classList.contains('hide'))return;
+  card.style.transform=toTitle();card.style.opacity='0';intro.classList.add('hide');
+  /* しまい終わったら Really? の状態を解除して Reset に戻す */
+  setTimeout(()=>{intro.hidden=true;clearTimeout(rstTimer);rstBack();titleBtn.classList.add('ping');setTimeout(()=>titleBtn.classList.remove('ping'),650)},450);
+}
+function showIntro(){
+  intro.hidden=false;intro.classList.add('hide');
+  card.style.transition='none';card.style.transform='';card.style.opacity='0';
+  card.style.transform=toTitle();void card.offsetWidth;card.style.transition='';
+  requestAnimationFrame(()=>{intro.classList.remove('hide');card.style.transform='';card.style.opacity='1'});
+}
+/* 説明文を選択しただけのときは閉じない */
+intro.addEventListener('click',()=>{if(String(window.getSelection?.()||'').trim())return;
+  /* モード選択が開いているときは、外をタップしてもメニューを閉じるだけ */
+  const p=document.getElementById('stgPop');if(p&&!p.hidden){p.hidden=true;return}
+  hideIntro()});
+/* Reset：1回目で Really? に変わり（3秒で戻る）、もう一度押すと今のモードのまま初期化。
+   Really? の間だけ右下に Mode を出す（押すとモード選択） */
+let rstTimer=0;
+const rstBack=()=>{const b=$('rst');b.classList.remove('arm');b.textContent='Reset';$('stg').hidden=true;$('stgPop').hidden=true};
+const restart=sg=>{clearTimeout(rstTimer);rstBack();try{localStorage.removeItem(SAVE_KEY)}catch(err){}newGame(sg);save();hideIntro()};
+$('rst').addEventListener('click',e=>{
+  e.stopPropagation();const b=$('rst');
+  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Really?';$('stg').hidden=false;clearTimeout(rstTimer);rstTimer=setTimeout(rstBack,3000);return}
+  restart((st&&STAGES[st.stage])?st.stage:'A');   /* Really? は今のモードのままやり直す */
+});
+/* Mode：押すと Original / Hook / Pop3 を選ぶメニュー。選んだモードで最初から。開いている間は Really? を戻さない */
+$('stg').addEventListener('click',e=>{e.stopPropagation();clearTimeout(rstTimer);$('stgPop').hidden=!$('stgPop').hidden;
+  if($('stgPop').hidden)rstTimer=setTimeout(rstBack,3000)});
+$('stgPop').addEventListener('click',e=>{e.stopPropagation();const sg=e.target.dataset&&e.target.dataset.s;if(sg)restart(sg)});
+
+titleBtn.addEventListener('click',showIntro);
+window.addEventListener('keydown',e=>{if(!intro.hidden&&!intro.classList.contains('hide')&&['Escape','Enter',' '].includes(e.key)){e.preventDefault();hideIntro()}});
+/* 矢印キーでの回転だけ有効（←→ 外周、↑↓ 内周。Ring3 は下のとおり）。回した後の並びを、回す前の見た目の位置から滑らかに回し込む */
+window.addEventListener('keydown',e=>{
+  if($('ov').classList.contains('show')||!intro.hidden)return;
+  /* Ring3 は ←→ が外のリング、↑↓ が外周、Shift＋↑↓ が内周 */
+  const rk=(NR?(e.shiftKey?{ArrowDown:['inner',-1],ArrowUp:['inner',1]}:{ArrowLeft:['rim',-1],ArrowRight:['rim',1],ArrowDown:['outer',-1],ArrowUp:['outer',1]})
+    :{ArrowLeft:['outer',-1],ArrowRight:['outer',1],ArrowDown:['inner',-1],ArrowUp:['inner',1]})[e.key];
+  if(!rk)return;
+  e.preventDefault();const [r,k]=rk;
+  act(()=>rotate(r,k));const from=vis[r]-k*ST[r];vis[r]=from;snap[r]={from,t:performance.now()};requestDraw();
+});
+document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>b.blur()));
+window.addEventListener('resize',layout);
+cv.addEventListener('contextrestored',layout);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)layout()});
+
+/* ---------- 途中保存：1手ごとにブラウザへ保存し、開き直したら続きから。GAME OVER 後は消して次は新しいゲーム ---------- */
+function save(){try{if(over)localStorage.removeItem(SAVE_KEY);else localStorage.setItem(SAVE_KEY,JSON.stringify({st}))}catch(e){}}
+function load(){
+  try{
+    const old=localStorage.getItem(OLD_SAVE_KEY);
+    if(old!==null){if(localStorage.getItem(SAVE_KEY)===null)localStorage.setItem(SAVE_KEY,old);localStorage.removeItem(OLD_SAVE_KEY)}
+    const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!d)return false;
+    const t=d.st,ok=a=>Array.isArray(a)&&a.every(v=>Number.isFinite(v)&&v>=0);
+    if(t)setGeom((STAGES[t.stage]&&STAGES[t.stage].ni)||4,STAGES[t.stage]&&STAGES[t.stage].nr);
+    const rim=Array.isArray(t&&t.rim)?t.rim:[];
+    if(!t||!ok(t.inner)||t.inner.length!==NI||!ok(t.outer)||t.outer.length!==NO||!ok(rim)||rim.length!==NR||!Number.isFinite(t.c))return false;
+    st={c:t.c,inner:t.inner,outer:t.outer,rim,score:+t.score||0,steps:+t.steps||0,stage:STAGES[t.stage]?t.stage:'A'};over=false;pops=[];anim=null;animEnd=0;
+    if(isOver()){localStorage.removeItem(SAVE_KEY);return false}
+    ui();return true;
+  }catch(e){return false}
+}
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+/* 保存が読めなかったとき（Pop3 が内周4マスだった頃の保存など）は、同じモードで新しく始める */
+const savedStage=(()=>{try{return JSON.parse(localStorage.getItem(SAVE_KEY)).st.stage}catch(e){return null}})();
+setGeom(4);layout();if(!load())newGame(savedStage);requestDraw();
+}
+</script>
+</body>
+</html>
