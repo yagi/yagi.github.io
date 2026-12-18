@@ -671,11 +671,11 @@ async function saveImage(btn){
 }
 $('cpS').addEventListener('click',e=>{e.stopPropagation();saveImage($('cpS'))});
 /* ---------- 共有シートと Twitter ----------
-   スマホで画像を共有シートに渡せるときは、Save Image As... を Share… と呼び、Twitter は出さない
+   スマホで画像を共有シートに渡せるときは、Save Image As... を Share と呼び、Twitter は出さない
    （共有シートから X も選べるため。iOS は画像と文面を一緒に渡すと画像が落ちるので画像だけ）。
    それ以外（PC、埋め込み表示など）は Twitter を出す：画像をクリップボードへ入れ、文面入りの投稿画面を開く。画像は貼り付け */
 const CAN_SHARE_FILES=(()=>{try{return matchMedia('(pointer:coarse)').matches&&!!navigator.canShare?.({files:[new File([new Uint8Array([0])],'x.png',{type:'image/png'})]})}catch(e){return false}})();
-if(CAN_SHARE_FILES){for(const id of ['spS','cpS'])$(id).textContent='Share…';for(const id of ['spPX','cpPX'])$(id).hidden=true}
+if(CAN_SHARE_FILES){for(const id of ['spS','cpS'])$(id).textContent='Share';for(const id of ['spPX','cpPX'])$(id).hidden=true}
 const xIntent=t=>'https://x.com/intent/tweet?text='+encodeURIComponent(t);
 /* toBlob を待たずに作る（クリップボードを押した直後のうちに呼ぶため） */
 function cardBlob(card){const b=atob(card.toDataURL('image/png').split(',')[1]),u=new Uint8Array(b.length);
