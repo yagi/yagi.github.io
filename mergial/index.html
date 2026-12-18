@@ -113,11 +113,14 @@ button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
 /* Mode から出るモード選択：リンクの真上に出す */
 .card .stgpop{top:auto;bottom:46px;right:8px;z-index:3}
 .card .stgpop[hidden]{display:none}
+/* 今のモードは下線なしで薄く。遊びかけのあるモードには点数を添える */
+.card .stgpop .lnk.cur{text-decoration:none;color:var(--sub);cursor:default}
+.card .stgpop .lnk small{font-size:12px;font-weight:600;color:var(--sub);margin-left:6px}
 </style>
 <div class="intro" id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="introT">
   <div class="card" id="card">
     <button class="rst" id="rst" type="button">Reset</button>
-    <button class="stg" id="stg" type="button" hidden aria-haspopup="true">Mode</button>
+    <button class="stg" id="stg" type="button" aria-haspopup="true">Mode</button>
     <div class="sharepop stgpop" id="stgPop" hidden><button class="lnk" type="button" data-s="A">Original</button><button class="lnk" type="button" data-s="B">Hook</button><button class="lnk" type="button" data-s="T">Pop3</button><button class="lnk" type="button" data-s="R">Ring3</button></div>
     <p class="t" id="introT">Mergial<span class="yomi">マージアル</span></p>
     <ol>
@@ -303,7 +306,7 @@ function act(fn){
   if(!fn())return false;
   /* 新しいタイルが出た手だけステップに数える（満杯での回転は数えない） */
   if(spawn())st.steps++;ui();
-  if(isOver()){over=true;showOv('GAME OVER',`${st.score} points / ${st.steps} steps`);$('share').hidden=false}
+  if(isOver()){over=true;noteOver();showOv('GAME OVER',`${st.score} points / ${st.steps} steps`);$('share').hidden=false}
   save();
   return true;
 }
@@ -580,8 +583,11 @@ window.addEventListener('keydown',e=>{
 
 
 /* ---------- プレイ結果の共有（文面コピー・画像コピー） ---------- */
-const SAVE_KEY='mergial.save.v1';
-/* 旧名（Dial to Fuse）時代の保存データ。見つかったら新しいキーへ1回だけ移す */
+/* 保存はキー1つに、最後に遊んだモード・モードごとの遊びかけ・モードごとの記録をまとめて入れる */
+const SAVE_KEY='mergial.save.v2';
+/* モード別になる前の保存（遊びかけ1つ）。見つかったらそのモードの枠へ1回だけ移す */
+const V1_KEY='mergial.save.v1';
+/* 旧名（Dial to Fuse）時代の保存データ。v1 と同じ形なので同じように移す */
 const OLD_SAVE_KEY='dial-to-fuse.save.v1';
 const SHARE_URL='https://yagi.github.io/mergial';
 const maxTile=()=>Math.max(st.c,...st.inner,...st.outer,...st.rim);
@@ -680,7 +686,7 @@ function hideIntro(){
   if(intro.hidden||intro.classList.contains('hide'))return;
   card.style.transform=toTitle();card.style.opacity='0';intro.classList.add('hide');
   /* しまい終わったら Really? の状態を解除して Reset に戻す */
-  setTimeout(()=>{intro.hidden=true;clearTimeout(rstTimer);rstBack();titleBtn.classList.add('ping');setTimeout(()=>titleBtn.classList.remove('ping'),650)},450);
+  setTimeout(()=>{intro.hidden=true;clearTimeout(rstTimer);rstBack();$('stgPop').hidden=true;titleBtn.classList.add('ping');setTimeout(()=>titleBtn.classList.remove('ping'),650)},450);
 }
 function showIntro(){
   intro.hidden=false;intro.classList.add('hide');
@@ -693,20 +699,33 @@ intro.addEventListener('click',()=>{if(String(window.getSelection?.()||'').trim(
   /* モード選択が開いているときは、外をタップしてもメニューを閉じるだけ */
   const p=document.getElementById('stgPop');if(p&&!p.hidden){p.hidden=true;return}
   hideIntro()});
-/* Reset：1回目で Really? に変わり（3秒で戻る）、もう一度押すと今のモードのまま初期化。
-   Really? の間だけ右下に Mode を出す（押すとモード選択） */
+/* Reset：1回目で Really? に変わり（3秒で戻る）、もう一度押すと今のモードの遊びかけだけ消して最初から。
+   ほかのモードの遊びかけと、記録（作った数・ベストなど）は消さない */
 let rstTimer=0;
-const rstBack=()=>{const b=$('rst');b.classList.remove('arm');b.textContent='Reset';$('stg').hidden=true;$('stgPop').hidden=true};
-const restart=sg=>{clearTimeout(rstTimer);rstBack();try{localStorage.removeItem(SAVE_KEY)}catch(err){}newGame(sg);save();hideIntro()};
+const rstBack=()=>{const b=$('rst');b.classList.remove('arm');b.textContent='Reset'};
+const restart=sg=>{clearTimeout(rstTimer);rstBack();dropGame(sg);newGame(sg);save();hideIntro()};
 $('rst').addEventListener('click',e=>{
-  e.stopPropagation();const b=$('rst');
-  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Really?';$('stg').hidden=false;clearTimeout(rstTimer);rstTimer=setTimeout(rstBack,3000);return}
+  e.stopPropagation();const b=$('rst');$('stgPop').hidden=true;
+  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Really?';clearTimeout(rstTimer);rstTimer=setTimeout(rstBack,3000);return}
   restart((st&&STAGES[st.stage])?st.stage:'A');   /* Really? は今のモードのままやり直す */
 });
-/* Mode：押すと Original / Hook / Pop3 を選ぶメニュー。選んだモードで最初から。開いている間は Really? を戻さない */
-$('stg').addEventListener('click',e=>{e.stopPropagation();clearTimeout(rstTimer);$('stgPop').hidden=!$('stgPop').hidden;
-  if($('stgPop').hidden)rstTimer=setTimeout(rstBack,3000)});
-$('stgPop').addEventListener('click',e=>{e.stopPropagation();const sg=e.target.dataset&&e.target.dataset.s;if(sg)restart(sg)});
+/* Mode：いつでも押せる。選んだモードの遊びかけがあれば続きから、なければ新しく始める。今のモードの盤面は残る */
+function modeMenu(){
+  $('stgPop').querySelectorAll('[data-s]').forEach(b=>{const sg=b.dataset.s,g=DB.games[sg]&&DB.games[sg].st,cur=st&&st.stage===sg;
+    b.textContent=MODE_NAME[sg]||'Original';
+    if(g&&!cur){const sm=document.createElement('small');sm.textContent=g.score+' pts';sm.dataset.s=sg;b.appendChild(sm)}
+    b.classList.toggle('cur',!!cur);if(cur)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
+}
+function switchMode(sg){
+  if(!STAGES[sg])return;
+  if(st&&st.stage===sg){hideIntro();return}
+  save();
+  for(const r in vis){vis[r]=0;snap[r]=null}
+  if(!loadGame(sg))newGame(sg);
+  save();hideIntro();
+}
+$('stg').addEventListener('click',e=>{e.stopPropagation();clearTimeout(rstTimer);rstBack();modeMenu();$('stgPop').hidden=!$('stgPop').hidden});
+$('stgPop').addEventListener('click',e=>{e.stopPropagation();const sg=e.target.dataset&&e.target.dataset.s;if(sg)switchMode(sg)});
 
 titleBtn.addEventListener('click',showIntro);
 window.addEventListener('keydown',e=>{if(!intro.hidden&&!intro.classList.contains('hide')&&['Escape','Enter',' '].includes(e.key)){e.preventDefault();hideIntro()}});
@@ -725,26 +744,57 @@ window.addEventListener('resize',layout);
 cv.addEventListener('contextrestored',layout);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)layout()});
 
-/* ---------- 途中保存：1手ごとにブラウザへ保存し、開き直したら続きから。GAME OVER 後は消して次は新しいゲーム ---------- */
-function save(){try{if(over)localStorage.removeItem(SAVE_KEY);else localStorage.setItem(SAVE_KEY,JSON.stringify({st}))}catch(e){}}
-function load(){
+/* ---------- 途中保存：モードごとに、1手ごとにブラウザへ保存し、開き直したら最後に遊んだモードの続きから。
+   GAME OVER 後はそのモードの遊びかけだけ消して、次はそのモードで新しいゲーム ---------- */
+/* DB = {v:2, last:モード, games:{モード:{st}}, rec:{モード:{best,maxTile,maxSteps,minOver,overs,made:[作った数]}}} */
+let DB={v:2,last:'A',games:{},rec:{}};
+const recOf=sg=>DB.rec[sg]||(DB.rec[sg]={best:0,maxTile:0,maxSteps:0,minOver:null,overs:0,made:[]});
+/* 盤面に出た数（新しく出たタイルも合体で作った数も）を、モードごとに覚えておく */
+function noteRec(){
+  if(!st)return;const r=recOf(st.stage),seen=new Set(r.made);
+  for(const v of [st.c,...st.inner,...st.outer,...st.rim])if(v)seen.add(v);
+  r.made=[...seen].sort((a,b)=>a-b);
+  r.best=Math.max(r.best,st.score);r.maxTile=Math.max(r.maxTile,r.made[r.made.length-1]||0);r.maxSteps=Math.max(r.maxSteps,st.steps);
+}
+function noteOver(){const r=recOf(st.stage);r.overs++;if(r.minOver===null||st.steps<r.minOver)r.minOver=st.steps}
+function writeDB(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(DB))}catch(e){}}
+function save(){
+  if(!st)return;noteRec();DB.last=st.stage;
+  if(over)delete DB.games[st.stage];else DB.games[st.stage]={st:clone(st)};
+  writeDB();
+}
+const dropGame=sg=>{delete DB.games[sg];writeDB()};
+/* 1モード分の遊びかけを読む。読めなければその枠だけ捨てて false */
+function loadGame(sg){
   try{
-    const old=localStorage.getItem(OLD_SAVE_KEY);
-    if(old!==null){if(localStorage.getItem(SAVE_KEY)===null)localStorage.setItem(SAVE_KEY,old);localStorage.removeItem(OLD_SAVE_KEY)}
-    const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!d)return false;
+    const d=DB.games[sg];if(!d)return false;
     const t=d.st,ok=a=>Array.isArray(a)&&a.every(v=>Number.isFinite(v)&&v>=0);
-    if(t)setGeom((STAGES[t.stage]&&STAGES[t.stage].ni)||4,STAGES[t.stage]&&STAGES[t.stage].nr);
-    const rim=Array.isArray(t&&t.rim)?t.rim:[];
-    if(!t||!ok(t.inner)||t.inner.length!==NI||!ok(t.outer)||t.outer.length!==NO||!ok(rim)||rim.length!==NR||!Number.isFinite(t.c))return false;
-    st={c:t.c,inner:t.inner,outer:t.outer,rim,score:+t.score||0,steps:+t.steps||0,stage:STAGES[t.stage]?t.stage:'A'};over=false;pops=[];anim=null;animEnd=0;
-    if(isOver()){localStorage.removeItem(SAVE_KEY);return false}
-    ui();return true;
-  }catch(e){return false}
+    if(!t||!STAGES[t.stage]||t.stage!==sg){delete DB.games[sg];return false}
+    setGeom(STAGES[sg].ni||4,STAGES[sg].nr);
+    const rim=Array.isArray(t.rim)?t.rim:[];
+    if(!ok(t.inner)||t.inner.length!==NI||!ok(t.outer)||t.outer.length!==NO||!ok(rim)||rim.length!==NR||!Number.isFinite(t.c)){delete DB.games[sg];return false}
+    st={c:t.c,inner:t.inner.slice(),outer:t.outer.slice(),rim:rim.slice(),score:+t.score||0,steps:+t.steps||0,stage:sg};over=false;pops=[];anim=null;animEnd=0;
+    if(isOver()){delete DB.games[sg];return false}
+    hideOv();ui();return true;
+  }catch(e){delete DB.games[sg];return false}
+}
+/* 保存全体を読む。モード別になる前の保存（v1・旧名）は、そのモードの遊びかけとして1回だけ移す */
+function loadDB(){
+  try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
+    if(d&&typeof d==='object'&&d.games&&typeof d.games==='object')DB={v:2,last:STAGES[d.last]?d.last:'A',games:d.games,rec:(d.rec&&typeof d.rec==='object')?d.rec:{}};
+  }catch(e){}
+  for(const k of [OLD_SAVE_KEY,V1_KEY]){
+    try{const raw=localStorage.getItem(k);if(raw===null)continue;
+      const t=(JSON.parse(raw)||{}).st,sg=t&&STAGES[t.stage]?t.stage:'A';
+      if(t&&!DB.games[sg]){DB.games[sg]={st:Object.assign({},t,{stage:sg})};DB.last=sg}
+      localStorage.removeItem(k);
+    }catch(e){try{localStorage.removeItem(k)}catch(e2){}}
+  }
+  writeDB();
 }
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-/* 保存が読めなかったとき（Pop3 が内周4マスだった頃の保存など）は、同じモードで新しく始める */
-const savedStage=(()=>{try{return JSON.parse(localStorage.getItem(SAVE_KEY)).st.stage}catch(e){return null}})();
-setGeom(4);layout();if(!load())newGame(savedStage);requestDraw();
+/* 最後に遊んだモードの続きから。読めなかったとき（Pop3 が内周4マスだった頃の保存など）は、同じモードで新しく始める */
+setGeom(4);layout();loadDB();if(!loadGame(DB.last))newGame(DB.last);save();requestDraw();
 }
 </script>
 </body>
