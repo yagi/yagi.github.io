@@ -115,7 +115,6 @@ button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
 .card .stgpop[hidden]{display:none}
 /* 今のモードは下線なしで薄く。遊びかけのあるモードには点数を添える */
 .card .stgpop .lnk.cur{text-decoration:none;color:var(--sub);cursor:default}
-.card .stgpop .lnk small{font-size:12px;font-weight:600;color:var(--sub);margin-left:6px}
 </style>
 <div class="intro" id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="introT">
   <div class="card" id="card">
@@ -720,9 +719,8 @@ $('rst').addEventListener('click',e=>{
 });
 /* Mode：いつでも押せる。選んだモードの遊びかけがあれば続きから、なければ新しく始める。今のモードの盤面は残る */
 function modeMenu(){
-  $('stgPop').querySelectorAll('[data-s]').forEach(b=>{const sg=b.dataset.s,g=DB.games[sg]&&DB.games[sg].st,cur=st&&st.stage===sg;
+  $('stgPop').querySelectorAll('[data-s]').forEach(b=>{const sg=b.dataset.s,cur=st&&st.stage===sg;
     b.textContent=MODE_NAME[sg]||'Original';
-    if(g&&!cur){const sm=document.createElement('small');sm.textContent=g.score+' pts';sm.dataset.s=sg;b.appendChild(sm)}
     b.classList.toggle('cur',!!cur);if(cur)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
 }
 function switchMode(sg){
