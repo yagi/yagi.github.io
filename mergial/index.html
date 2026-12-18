@@ -49,7 +49,7 @@ h1 .mode:empty{display:none}
     <div class="hr">
       <div class="sc"><b id="score" aria-label="points">0</b><span id="steps" aria-label="steps">0</span></div>
     <div class="sharewrap">
-      <div class="sharepop" id="sharePop" hidden><button class="lnk" id="spT" type="button">Copy Text</button><button class="lnk" id="spI" type="button">Copy Image</button><button class="lnk" id="spS" type="button">Save Image As...</button></div>
+      <div class="sharepop" id="sharePop" hidden><a class="lnk" id="spPX" href="https://x.com/intent/tweet" target="_blank" rel="noopener">Twitter</a><button class="lnk" id="spT" type="button">Copy Text</button><button class="lnk" id="spI" type="button">Copy Image</button><button class="lnk" id="spS" type="button">Save Image As...</button></div>
       <button class="sharebtn" id="shareBtn" type="button" aria-label="途中経過を共有"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
     </div>
     </div>
@@ -87,7 +87,7 @@ button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
   <div class="stage">
     <div class="case" id="case">
       <canvas id="cv" aria-label="Mergialの盤面"></canvas>
-      <div class="ov" id="ov"><p id="ovt"></p><small id="ovs"></small><div class="share" id="share" hidden><button class="lnk" id="cpSh" type="button" aria-haspopup="true">Share</button><div class="sharepop" id="sharePop2" hidden><button class="lnk" id="cpT" type="button">Copy Text</button><button class="lnk" id="cpI" type="button">Copy Image</button><button class="lnk" id="cpS" type="button">Save Image As...</button></div></div></div>
+      <div class="ov" id="ov"><p id="ovt"></p><small id="ovs"></small><div class="share" id="share" hidden><button class="lnk" id="cpSh" type="button" aria-haspopup="true">Share</button><div class="sharepop" id="sharePop2" hidden><a class="lnk" id="cpPX" href="https://x.com/intent/tweet" target="_blank" rel="noopener">Twitter</a><button class="lnk" id="cpT" type="button">Copy Text</button><button class="lnk" id="cpI" type="button">Copy Image</button><button class="lnk" id="cpS" type="button">Save Image As...</button></div></div></div>
     </div>
   </div>
 </main>
@@ -670,6 +670,25 @@ async function saveImage(btn){
   }catch(e){openShot({img:card.toDataURL('image/png'),msg:'Long-press or right-click to save'})}
 }
 $('cpS').addEventListener('click',e=>{e.stopPropagation();saveImage($('cpS'))});
+/* ---------- 共有シートと Twitter ----------
+   スマホで画像を共有シートに渡せるときは、Save Image As... を Share… と呼び、Twitter は出さない
+   （共有シートから X も選べるため。iOS は画像と文面を一緒に渡すと画像が落ちるので画像だけ）。
+   それ以外（PC、埋め込み表示など）は Twitter を出す：画像をクリップボードへ入れ、文面入りの投稿画面を開く。画像は貼り付け */
+const CAN_SHARE_FILES=(()=>{try{return matchMedia('(pointer:coarse)').matches&&!!navigator.canShare?.({files:[new File([new Uint8Array([0])],'x.png',{type:'image/png'})]})}catch(e){return false}})();
+if(CAN_SHARE_FILES){for(const id of ['spS','cpS'])$(id).textContent='Share…';for(const id of ['spPX','cpPX'])$(id).hidden=true}
+const xIntent=t=>'https://x.com/intent/tweet?text='+encodeURIComponent(t);
+/* toBlob を待たずに作る（クリップボードを押した直後のうちに呼ぶため） */
+function cardBlob(card){const b=atob(card.toDataURL('image/png').split(',')[1]),u=new Uint8Array(b.length);
+  for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Blob([u],{type:'image/png'})}
+/* Twitter はリンクそのもの：押すと文面入りの投稿画面が新しいタブで開く（埋め込み表示でも開ける） */
+function shareX(btn){
+  const text=resultText(),blob=cardBlob(resultCard());
+  btn.href=xIntent(text);
+  try{if(window.ClipboardItem&&navigator.clipboard?.write)navigator.clipboard.write([new ClipboardItem({'image/png':blob})]).catch(()=>{})}catch(e){}
+  const pop=btn.closest('.sharepop');setTimeout(()=>{if(pop)pop.hidden=true},300);
+}
+$('cpPX').addEventListener('click',e=>{e.stopPropagation();shareX($('cpPX'))});
+$('spPX').addEventListener('click',e=>{e.stopPropagation();shareX($('spPX'))});
 /* 途中経過の共有：右上のアイコンから、いつでも Copy Text / Copy Image / Save Image As... */
 const sp=$('sharePop');
 $('shareBtn').addEventListener('click',e=>{e.stopPropagation();sp.hidden=!sp.hidden});
