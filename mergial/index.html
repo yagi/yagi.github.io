@@ -82,6 +82,23 @@ button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
 .ov button{background:#fff;color:#111;border:0}
+
+/* 横向きのスマホ（横長で高さが足りない画面）では、盤面を画面の高さいっぱいに使う。
+   JS の layout() も同じ条件（LAND）で盤面の大きさを決める */
+@media (orientation:landscape) and (max-height:560px){
+  .stage{padding:4px}
+  .case{padding:10px}
+  .ov{inset:10px}
+  .help{display:none}
+}
+
+/* 案A 横並び：見出しとスコアを盤面の左に縦に並べ、まとめて画面の中央に置く */
+@media (orientation:landscape) and (max-height:560px){
+  body{display:flex;align-items:center;justify-content:center;gap:24px;min-height:100vh;min-height:100dvh}
+  .top{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;justify-content:center;gap:18px;max-width:none;margin:0;padding:0}
+  .scores .sc{align-items:flex-start}
+  .top .sharepop{right:auto;left:0}
+}
 </style>
 <main>
   <div class="stage">
@@ -211,9 +228,12 @@ const vis={inner:0,outer:0,rim:0}, snap={inner:null,outer:null,rim:null};
 let pops=[], drag=null, anim=null, animEnd=0;
 const SLIDE=150, POP=220;
 
+const LAND=matchMedia('(orientation:landscape) and (max-height:560px)');
 function layout(){
-  const avail=Math.min(window.innerWidth-56,window.innerHeight-200,NR?560:460);
-  S=small?240:Math.max(240,Math.floor(avail));
+  const land=LAND.matches,cap=NR?560:460;
+  const avail=land?Math.min(window.innerWidth-300,window.innerHeight-36,cap)
+                  :Math.min(window.innerWidth-56,window.innerHeight-200,cap);
+  S=small?240:Math.max(land?160:240,Math.floor(avail));
   const d=window.devicePixelRatio||1;DPR=d;
   cv.width=Math.round(S*d);cv.height=Math.round(S*d);cv.style.width=S+'px';cv.style.height=S+'px';
   ctx.setTransform(d,0,0,d,0,0);
@@ -767,6 +787,7 @@ window.addEventListener('keydown',e=>{
 });
 document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>b.blur()));
 window.addEventListener('resize',layout);
+LAND.addEventListener?.('change',layout);
 cv.addEventListener('contextrestored',layout);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)layout()});
 
