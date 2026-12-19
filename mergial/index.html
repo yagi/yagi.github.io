@@ -793,9 +793,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)layout()})
 
 /* ---------- 途中保存：モードごとに、1手ごとにブラウザへ保存し、開き直したら最後に遊んだモードの続きから。
    GAME OVER 後はそのモードの遊びかけだけ消して、次はそのモードで新しいゲーム ---------- */
-/* DB = {v:2, last:モード, games:{モード:{st}}, rec:{モード:{best,maxTile,maxSteps,minOver,overs,made:[作った数]}}} */
+/* DB = {v:2, last:モード, games:{モード:{st}}, rec:{モード:{best,maxTile,maxSteps,minOver,maxOver,overs,made:[作った数]}}} */
 let DB={v:2,last:'A',games:{},rec:{}};
-const recOf=sg=>DB.rec[sg]||(DB.rec[sg]={best:0,maxTile:0,maxSteps:0,minOver:null,overs:0,made:[]});
+const recOf=sg=>DB.rec[sg]||(DB.rec[sg]={best:0,maxTile:0,maxSteps:0,minOver:null,maxOver:null,overs:0,made:[]});
 /* 盤面に出た数（新しく出たタイルも合体で作った数も）を、モードごとに覚えておく */
 function noteRec(){
   if(!st)return;const r=recOf(st.stage),seen=new Set(r.made);
@@ -803,7 +803,9 @@ function noteRec(){
   r.made=[...seen].sort((a,b)=>a-b);
   r.best=Math.max(r.best,st.score);r.maxTile=Math.max(r.maxTile,r.made[r.made.length-1]||0);r.maxSteps=Math.max(r.maxSteps,st.steps);
 }
-function noteOver(){const r=recOf(st.stage);r.overs++;if(r.minOver===null||st.steps<r.minOver)r.minOver=st.steps}
+function noteOver(){const r=recOf(st.stage);
+  if(r.maxOver==null)r.maxOver=r.overs===1?r.minOver:null;   /* 最長を記録する前の保存：GAME OVERが1回だけなら最短＝最長 */
+  r.overs++;if(r.minOver===null||st.steps<r.minOver)r.minOver=st.steps;if(r.maxOver===null||st.steps>r.maxOver)r.maxOver=st.steps}
 function writeDB(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(DB))}catch(e){}}
 function save(){
   if(!st)return;noteRec();DB.last=st.stage;
