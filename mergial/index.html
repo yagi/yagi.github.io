@@ -534,7 +534,7 @@ function draw(now){
    for(let k=0;k<NO;k++)if(!sg.ob[k])line(A((k+1)*ST.outer),r1,NR?r2:r2+R*.01);
    if(NR)for(let m=0;m<NR;m++)if(!sg.rb[m])line(A((m+1)*ST.rim),r2,r3+R*.01);
    for(let j=0;j<NI;j++)if(!sg.ib[j]){const tIn=!sg.cen[j]||!sg.cen[mi(j+1)];line(A((j+1)*ST.inner),tIn?r0:r0+R*.01,r1)}
-   const free=r=>W*.9/r;   /* ほかの柵とつながらない端は、仕切りの線にかからないよう少し短く */
+   const free=r=>W*.25/r;   /* ほかの柵とつながらない端は、先の丸みがマスの境目の溝を少し越える長さにする（短いとどちらのマスを塞ぐか読み違えやすい） */
    for(let k=0;k<NO;k++)if(!sg.rad[k]){
      const t0=!sg.ob[mo(k-1)]||radAt(k)||!sg.rad[mo(k-1)], t1=!sg.ob[k]||radAt(k+1)||!sg.rad[mo(k+1)];
      arc(r1,A(k*ST.outer)+(t0?0:free(r1)),A((k+1)*ST.outer)-(t1?0:free(r1)))}
