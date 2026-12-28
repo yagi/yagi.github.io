@@ -110,10 +110,10 @@ button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
 </main>
 
 <style>
-.intro{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,8,12,.55);transition:background .45s}
+.intro{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,8,12,.55);transition:background .28s}
 .intro.hide{background:transparent;pointer-events:none}
 .intro[hidden]{display:none}
-.card{max-width:380px;background:var(--btn);color:var(--ink);border-radius:18px;padding:22px 24px 18px;box-shadow:0 20px 50px rgba(0,0,0,.35);transition:transform .45s cubic-bezier(.55,0,.8,.2),opacity .45s;cursor:pointer}
+.card{max-width:380px;background:var(--btn);color:var(--ink);border-radius:18px;padding:22px 24px 18px;box-shadow:0 20px 50px rgba(0,0,0,.35);transition:transform .28s cubic-bezier(.55,0,.8,.2),opacity .28s;cursor:pointer}
 .card .t{margin:14px 0 10px;font-size:min(24px,6.6vw);line-height:1.1;font-weight:800;white-space:nowrap;display:flex;flex-direction:column-reverse;align-items:flex-start}
 /* タイトルの読み：英字に合わせて広げず、左上に小さく1行で添える（読み上げ順は Mergial → 読み） */
 .card .t .yomi{font-size:11px;font-weight:400;line-height:1.2;color:var(--sub);letter-spacing:.04em;margin-bottom:-1px}
@@ -123,21 +123,24 @@ button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
 .card .t,.card ol{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .card{position:relative}
 .card .go{margin:14px 0 0;text-align:center;font-size:14px;color:var(--sub)}
-.card .rst{position:absolute;top:10px;right:14px;background:none;border:0;border-radius:0;min-height:32px;padding:0 2px;font-size:12px;font-weight:700;color:var(--sub);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.card .ctl{position:absolute;top:10px;right:14px;display:flex;gap:14px;align-items:center;z-index:3}
+.card .rst{background:none;border:0;border-radius:0;min-height:32px;padding:0 2px;font-size:12px;font-weight:700;color:var(--sub);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .card .rst.arm{color:#d23c3c}
-.card .stg{position:absolute;bottom:10px;right:14px;background:none;border:0;border-radius:0;min-height:32px;padding:0 2px;font-size:12px;font-weight:700;color:var(--sub);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.card .stg{background:none;border:0;border-radius:0;min-height:32px;padding:0 2px;font-size:12px;font-weight:700;color:var(--sub);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .card .stg[hidden]{display:none}
-/* Mode から出るモード選択：リンクの真上に出す */
-.card .stgpop{top:auto;bottom:46px;right:8px;z-index:3}
+/* Mode から出るモード選択：Mode・Reset の真下に出す */
+.card .stgpop{top:38px;bottom:auto;right:-8px;z-index:3}
 .card .stgpop[hidden]{display:none}
-/* 今のモードは下線なしで薄く。遊びかけのあるモードには点数を添える */
-.card .stgpop .lnk.cur{text-decoration:none;color:var(--sub);cursor:default}
+.card .stgpop .lnk.cur{cursor:default}
+.card.modes{background:none;box-shadow:none}
+.card.modes>.t,.card.modes>ol,.card.modes>.go,.card.modes #stg,.card.modes #rst{visibility:hidden}
+.card.modes .stgpop{top:-7px;right:auto;left:-13px;align-items:flex-start}
+.card .stgpop .pt{margin:0;min-height:32px;display:flex;align-items:center;padding:0 2px;font-size:12px;font-weight:700;color:var(--sub);cursor:default}
 </style>
 <div class="intro" id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="introT">
   <div class="card" id="card">
-    <button class="rst" id="rst" type="button">Reset</button>
-    <button class="stg" id="stg" type="button" aria-haspopup="true">Mode</button>
-    <div class="sharepop stgpop" id="stgPop" hidden><button class="lnk" type="button" data-s="A">Original</button><button class="lnk" type="button" data-s="B">Hook</button><button class="lnk" type="button" data-s="T">Pop3</button><button class="lnk" type="button" data-s="R">Ring3</button></div>
+    <div class="ctl"><button class="stg" id="stg" type="button" aria-haspopup="true">Mode</button><button class="rst" id="rst" type="button">Reset</button>
+    <div class="sharepop stgpop" id="stgPop" hidden><p class="pt">Mode</p><button class="lnk" type="button" data-s="A">Original</button><button class="lnk" type="button" data-s="T">Pop3</button><button class="lnk" type="button" data-s="R">Ring3</button></div></div>
     <p class="t" id="introT">Mergial<span class="yomi">マージアル</span></p>
     <ol>
       <li>リングをぐるっとダイアル</li>
@@ -762,22 +765,25 @@ function toTitle(){
   const dx=(h.left+h.width/2)-(c.left+c.width/2), dy=(h.top+h.height/2)-(c.top+c.height/2);
   return `translate(${dx}px,${dy}px) scale(${Math.max(.05,h.width/c.width)})`;
 }
+function toMid(){
+  const c=card.getBoundingClientRect(), h=titleBtn.getBoundingClientRect();
+  const dx=(h.left+h.width/2)-(c.left+c.width/2), dy=(h.top+h.height/2)-(c.top+c.height/2);
+  return `translate(${dx*.4}px,${dy*.4}px) scale(${.6+.4*Math.max(.05,h.width/c.width)})`;
+}
 function hideIntro(){
   if(intro.hidden||intro.classList.contains('hide'))return;
-  card.style.transform=toTitle();card.style.opacity='0';intro.classList.add('hide');
+  card.style.transition='';card.style.transform=toTitle();card.style.opacity='0';intro.classList.add('hide');
   /* しまい終わったら Really? の状態を解除して Reset に戻す */
-  setTimeout(()=>{intro.hidden=true;clearTimeout(rstTimer);rstBack();$('stgPop').hidden=true;titleBtn.classList.add('ping');setTimeout(()=>titleBtn.classList.remove('ping'),650)},450);
+  setTimeout(()=>{intro.hidden=true;clearTimeout(rstTimer);rstBack();$('stgPop').hidden=true;card.classList.remove('modes');titleBtn.classList.add('ping');setTimeout(()=>titleBtn.classList.remove('ping'),650)},280);
 }
 function showIntro(){
   intro.hidden=false;intro.classList.add('hide');
   card.style.transition='none';card.style.transform='';card.style.opacity='0';
-  card.style.transform=toTitle();void card.offsetWidth;card.style.transition='';
+  card.style.transform=toMid();void card.offsetWidth;card.style.transition='transform .2s cubic-bezier(.2,.8,.45,1),opacity .2s';
   requestAnimationFrame(()=>{intro.classList.remove('hide');card.style.transform='';card.style.opacity='1'});
 }
 /* 説明文を選択しただけのときは閉じない */
 intro.addEventListener('click',()=>{if(String(window.getSelection?.()||'').trim())return;
-  /* モード選択が開いているときは、外をタップしてもメニューを閉じるだけ */
-  const p=document.getElementById('stgPop');if(p&&!p.hidden){p.hidden=true;return}
   hideIntro()});
 /* Reset：1回目で Really? に変わり（3秒で戻る）、もう一度押すと今のモードの遊びかけだけ消して最初から。
    ほかのモードの遊びかけと、記録（作った数・ベストなど）は消さない */
@@ -803,7 +809,7 @@ function switchMode(sg){
   if(!loadGame(sg))newGame(sg);
   save();hideIntro();
 }
-$('stg').addEventListener('click',e=>{e.stopPropagation();clearTimeout(rstTimer);rstBack();modeMenu();$('stgPop').hidden=!$('stgPop').hidden});
+$('stg').addEventListener('click',e=>{e.stopPropagation();clearTimeout(rstTimer);rstBack();modeMenu();card.classList.add('modes');$('stgPop').hidden=false});
 $('stgPop').addEventListener('click',e=>{e.stopPropagation();const sg=e.target.dataset&&e.target.dataset.s;if(sg)switchMode(sg)});
 
 titleBtn.addEventListener('click',showIntro);
