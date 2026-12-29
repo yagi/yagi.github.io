@@ -108,6 +108,45 @@ button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
     </div>
   </div>
 </main>
+<style>
+.fac{max-width:560px;margin:4px auto 40px;padding:0 12px}
+.fac[hidden]{display:none}
+.fac-bar{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.fac-play{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.fac-play svg{display:block}
+.fac .lnk{color:var(--ink);text-shadow:none;font-size:14px}
+.fac-stat{flex:1;font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums;text-align:right}
+.fac-stat b{color:var(--ink)}
+.fac-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.fac-row,.fac-head{display:grid;grid-template-columns:40px 40px 40px 12px minmax(78px,1fr) 26px 26px 26px;gap:3px;align-items:center;padding:4px;border-radius:10px;border:2px solid transparent}
+.fac-head{padding-top:0;padding-bottom:0;font-size:13px;font-weight:700;color:var(--sub);text-align:center}
+.fac-row.cur{border-color:var(--sub);background:var(--btn)}
+.fac-row.hit{border-color:#e0a030;background:color-mix(in srgb,#e0a030 22%,var(--btn))}
+.fac-row .ar{color:var(--sub);text-align:center;font-size:13px}
+.fac-chip{min-height:34px;padding:0 2px;border-radius:8px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.fac-chip.w{color:var(--sub);font-weight:400}
+.fac-act{text-align:left;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fac-ic{min-height:30px;padding:0;border:0;background:transparent;color:var(--sub);font-size:15px}
+.fac-ic:disabled{opacity:.25}
+.fac-add{margin-top:6px}
+.fac-pick{position:fixed;z-index:20;right:auto;width:max-content;display:grid;grid-template-columns:repeat(3,auto);gap:2px 10px;align-items:center}
+.fac-pick.acts{grid-template-columns:auto}
+.fac-pick .lnk.cur{color:var(--sub)}
+@media (orientation:landscape) and (max-height:560px){
+  .fac{margin:0;padding:0;width:340px;max-height:100vh;max-height:100dvh;overflow:auto}
+}
+</style>
+<section class="fac" id="fac" hidden aria-label="Factory">
+  <div class="fac-bar">
+    <button class="fac-play" id="facPlay" type="button" aria-label="Play"></button>
+    <button class="lnk" id="facSpeed" type="button">1×</button>
+    <span class="fac-stat" id="facStat"></span>
+  </div>
+  <div class="fac-head"><span>A</span><span>B</span><span>C</span><span></span><span></span><span></span><span></span><span></span></div>
+  <ol class="fac-rows" id="facRows"></ol>
+  <button class="lnk fac-add" id="facAdd" type="button">+ Row</button>
+</section>
+<div class="sharepop fac-pick" id="facPick" hidden></div>
 
 <style>
 .intro{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,8,12,.55);transition:background .28s}
@@ -140,7 +179,7 @@ button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
 <div class="intro" id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="introT">
   <div class="card" id="card">
     <div class="ctl"><button class="stg" id="stg" type="button" aria-haspopup="true">Mode</button><button class="rst" id="rst" type="button">Reset</button>
-    <div class="sharepop stgpop" id="stgPop" hidden><p class="pt">Mode</p><button class="lnk" type="button" data-s="A">Original</button><button class="lnk" type="button" data-s="T">Pop3</button></div></div>
+    <div class="sharepop stgpop" id="stgPop" hidden><p class="pt">Mode</p><button class="lnk" type="button" data-s="A">Original</button><button class="lnk" type="button" data-s="T">Pop3</button><button class="lnk" type="button" data-s="F">Factory</button></div></div>
     <p class="t" id="introT">Mergial<span class="yomi">マージアル</span></p>
     <ol>
       <li>リングをぐるっとダイアル</li>
@@ -235,8 +274,9 @@ const LAND=matchMedia('(orientation:landscape) and (max-height:560px)');
 const RIM=.03;
 function layout(){
   const land=LAND.matches,cap=NR?560:460;
-  const avail=land?Math.min(window.innerWidth-300,window.innerHeight-36,cap)
-                  :Math.min(window.innerWidth-56,window.innerHeight-200,cap);
+  const fz=!!SG().fac;
+  const avail=land?Math.min(window.innerWidth-300-(fz?364:0),window.innerHeight-36,cap)
+                  :Math.min(window.innerWidth-56,fz?window.innerHeight*.5-90:window.innerHeight-200,cap);
   S=small?240:Math.max(land?160:240,Math.floor(avail));
   const d=window.devicePixelRatio||1;DPR=d;
   cv.width=Math.round(S*d);cv.height=Math.round(S*d);cv.style.width=S+'px';cv.style.height=S+'px';
@@ -261,6 +301,7 @@ const STAGES={
   T:{ob:[1,0,1,0,1,0,1,1],ib:[1,1,0,1,1,0],rad:[1,1,1,1,1,1,1,0],cen:[0,1,1,1,1,1],trio:1,ni:6},
   /* Ring3：Original の外にリングを1本足す。外のリングは16マス。壁は1枚もない（どこでも隣とつながる）。
      2:40% 3:30% 5:30% で出る。始めは内周に1枚、外周に2枚、外のリングに4枚（中心は空。ほかのモードは盤面全体に2枚）。rb[m]: 外のリング m と m+1 の境目 / rr[m]: 外のリング m と内側の外周の境目 */
+  F:{ob:[1,0,1,0,1,0,1,0],ib:[1,0,1,0],rad:[1,1,1,1,1,1,1,1],cen:[1,1,1,1],fac:1},
   R:{ob:[1,1,1,1,1,1,1,1],ib:[1,1,1,1],rad:[1,1,1,1,1,1,1,1],cen:[1,1,1,1],nr:16,
      rb:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],rr:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],p235:1,startRings:{inner:1,outer:2,rim:4}}
 };
@@ -275,7 +316,7 @@ function newGame(stage){
   over=false;pops=[];anim=null;animEnd=0;
   const sr=STAGES[sg].startRings;
   if(sr){for(const r in sr)for(let i=0;i<sr[r];i++)spawn(r)}else{spawn();spawn()}
-  hideOv();ui();
+  hideOv();fac.streak=0;fac.clear=false;facStop('');ui();
 }
 /* タイルは合体と回転でしか動かないので、新しいタイルは盤面全体の空きマスにランダムで出す */
 /* ring を渡すと、そのリングの空きマスだけに出す（Ring3 の開始配置用） */
@@ -336,6 +377,7 @@ function tapCell(cell){
   return true;
 }
 function act(fn){
+  if(!fac.auto)fac.streak=0;
   anim=null;animEnd=0;
   if(!fn())return false;
   /* 新しいタイルが出た手だけステップに数える（満杯での回転は数えない） */
@@ -360,6 +402,7 @@ function isOver(){
   return !o.some((v,i)=>v===o[(i+1)%NO]);
 }
 function ui(){
+  {const f=$('fac'),h=!SG().fac;if(f.hidden!==h){f.hidden=h;if(h)facStop('');layout()}if(!h)facShow()}
   {const m=document.getElementById('modeName');if(m)m.textContent=modeName()}
   $('score').textContent=st.score;$('steps').textContent=st.steps;
   requestDraw();
@@ -515,6 +558,7 @@ function drawMoves(now){
   }
 }
 function label(v,x,y,size,c){
+  if(LQ){LQ.push([v,x,y,size,c]);return}
   const txt=String(v);
   const f=size*(txt.length>=4?.66:txt.length===3?.8:1);
   ctx.fillStyle=c;ctx.font=`800 ${f}px "M PLUS 1p",system-ui,sans-serif`;
@@ -547,8 +591,10 @@ function draw(now){
   for(const ring of ['inner','outer','rim']){const sn=snap[ring];
     if(sn){const t=Math.min(1,(now-sn.t)/160);vis[ring]=sn.from*(1-(1-(1-t)**3));if(t>=1){vis[ring]=0;snap[ring]=null}}}
   /* 一番外のリングは、外側の削りを pad/2 のまま（盤の縁の黒い帯を太くしない） */
+  if(SG().fac)LQ=[];
   {const ed=Math.max(2,R*.022)*(GAP-.5);if(NR)drawRing('rim',r2,r3+ed,now);drawRing('outer',r1,NR?r2:r2+ed,now)}
   drawRing('inner',r0,r1,now);
+  if(LQ){facTags(now);const q=LQ;LQ=null;q.forEach(a=>label(...a))}
   /* 越えられない壁（ペアの境目）は、明るい灰色の盛り上がった棒で描く。
      数字が違うだけの境目は、暗い細い溝のまま */
   const cv0=hidden('c',0,now)?0:st.c, p=cv0?popF('c',0,now):{f:1,fl:0}, show=cv0&&p.f>0;
@@ -656,7 +702,7 @@ const OLD_SAVE_KEY='dial-to-fuse.save.v1';
 const SHARE_URL='https://yagi.github.io/mergial';
 const maxTile=()=>Math.max(st.c,...st.inner,...st.outer,...st.rim);
 /* 共有に載せるモード名（Original のときは付けない） */
-const MODE_NAME={B:'Hook',T:'Pop3',R:'Ring3'};
+const MODE_NAME={B:'Hook',T:'Pop3',R:'Ring3',F:'Factory'};
 const modeName=()=>MODE_NAME[st&&st.stage]||'';
 const resultText=()=>`Mergial${modeName()?' '+modeName():''}\n${st.score} points / ${st.steps} steps (max ${maxTile()})\n#Mergial`+(SHARE_URL?`\n${SHARE_URL}`:'');
 /* Copied! などを少し見せてから、共有メニューごと閉じる */
@@ -833,7 +879,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)layout()})
 /* ---------- 途中保存：モードごとに、1手ごとにブラウザへ保存し、開き直したら最後に遊んだモードの続きから。
    GAME OVER 後はそのモードの遊びかけだけ消して、次はそのモードで新しいゲーム ---------- */
 /* DB = {v:2, last:モード, games:{モード:{st}}, rec:{モード:{best,maxTile,maxSteps,minOver,maxOver,overs,made:[作った数]}}} */
-let DB={v:2,last:'A',games:{},rec:{}};
+let DB={v:2,last:'A',games:{},rec:{},prog:null};
 const recOf=sg=>DB.rec[sg]||(DB.rec[sg]={best:0,maxTile:0,maxSteps:0,minOver:null,maxOver:null,overs:0,made:[]});
 /* 盤面に出た数（新しく出たタイルも合体で作った数も）を、モードごとに覚えておく */
 function noteRec(){
@@ -869,7 +915,7 @@ function loadGame(sg){
 /* 保存全体を読む。モード別になる前の保存（v1・旧名）は、そのモードの遊びかけとして1回だけ移す */
 function loadDB(){
   try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
-    if(d&&typeof d==='object'&&d.games&&typeof d.games==='object')DB={v:2,last:STAGES[d.last]?d.last:'A',games:d.games,rec:(d.rec&&typeof d.rec==='object')?d.rec:{}};
+    if(d&&typeof d==='object'&&d.games&&typeof d.games==='object')DB={v:2,last:STAGES[d.last]?d.last:'A',games:d.games,rec:(d.rec&&typeof d.rec==='object')?d.rec:{},prog:d.prog};
   }catch(e){}
   for(const k of [OLD_SAVE_KEY,V1_KEY]){
     try{const raw=localStorage.getItem(k);if(raw===null)continue;
@@ -881,8 +927,107 @@ function loadDB(){
   writeDB();
 }
 cv.addEventListener('contextmenu',e=>e.preventDefault());
+const FCELL=[['inner',1],['outer',2],['outer',3]];
+let LQ=null;
+function facTags(now){const lf=R*.13;FCELL.forEach((c,n)=>{const [r,i]=c,a=r==='outer'?angO(i):angI(i),m=r==='outer'?(r1+r2)/2:(r0+r1)/2,lx=cx+Math.cos(a)*m+R*.08,ly=cy+Math.sin(a)*m-R*.105-lf*.146;
+    ctx.save();ctx.globalAlpha=.55;ctx.fillStyle='#e5484d';ctx.font=`800 ${lf}px "M PLUS 1p",system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('ABC'[n],lx,ly+lf*.04);ctx.restore()});}
+const FVALS=['N','2N','>N','<N','N/2','!N','any'];
+const FACTS={DR:'Outer Right',DL:'Outer Left',IR:'Inner Right',IL:'Inner Left',MA:'Merge A',MB:'Merge B',MC:'Merge C'};
+const FGOAL=100;
+const fac={on:false,i:0,hit:-1,speed:1,streak:0,timer:0,auto:false,why:'',clear:false};
+const fv=v=>v==='>N'?'> N':v==='<N'?'< N':v==='!N'?'not N':String(v);
+const fmatch=(k,v,N)=>{if(k==='any')return true;const t=v>0;if(k==='!N')return !(t&&v===N);return t&&(k==='N'?v===N:k==='2N'?v===2*N:k==='N/2'?v===N/2:k==='>N'?v>N:k==='<N'?v<N:false)};
+function frow(c,vs){const Ns=new Set();for(let k=0;k<14;k++)Ns.add(2**k);
+  vs.forEach(v=>{if(v>0)[v,v/2,v*2,v-1,v+1].forEach(x=>x>0&&Ns.add(x))});
+  for(const N of Ns)if(c.every((k,j)=>fmatch(k,vs[j],N)))return true;return false}
+function facProg(){
+  const ok=r=>r&&Array.isArray(r.c)&&r.c.length===3&&r.c.every(v=>FVALS.includes(v))&&FACTS[r.a];
+  if(!Array.isArray(DB.prog)||!DB.prog.every(ok))DB.prog=[{c:['N','N','N'],a:'DR'},{c:['N','N','2N'],a:'DL'},{c:['N','N','N'],a:'MA'}];
+  return DB.prog;
+}
+const PLAY='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+const PAUSE='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+function facStat(){
+  const s=$('facStat');if(!s)return;
+  const rc=recOf('F');
+  s.innerHTML=`Auto <b>${Math.min(fac.streak,FGOAL)}</b> / ${FGOAL}`+(rc.cleared||fac.clear?' · <b>CLEAR</b>':'')+(fac.why?`<br>${fac.why}`:'');
+}
+function facMark(){
+  $('facRows').querySelectorAll('.fac-row').forEach((li,n)=>{li.classList.toggle('cur',fac.on&&n===fac.i&&fac.hit<0);li.classList.toggle('hit',n===fac.hit)});
+  const p=$('facPlay');p.innerHTML=fac.on?PAUSE:PLAY;p.setAttribute('aria-label',fac.on?'Pause':'Play');
+  facStat();
+}
+function facRows(){
+  const rows=facProg(),ol=$('facRows');ol.textContent='';
+  rows.forEach((r,n)=>{
+    const li=document.createElement('li');li.className='fac-row';
+    const b=(t,cls,fn,lab)=>{const e=document.createElement('button');e.type='button';e.className=cls;e.textContent=t;if(lab)e.setAttribute('aria-label',lab);e.addEventListener('click',ev=>{ev.stopPropagation();fn(e)});li.appendChild(e);return e};
+    r.c.forEach((v,k)=>{const L=FVALS;b(fv(v),'fac-chip'+(v==='any'?' w':''),e=>facPick(e,L.map(x=>[fv(x),x]),v,x=>{r.c[k]=x}),'ABC'[k])});
+    const ar=document.createElement('span');ar.className='ar';ar.textContent='→';li.appendChild(ar);
+    b(FACTS[r.a],'fac-chip fac-act',e=>facPick(e,Object.entries(FACTS).map(([k,t])=>[t,k]),r.a,x=>{r.a=x},true));
+    b('↑','fac-ic',()=>{if(n>0){rows.splice(n-1,0,rows.splice(n,1)[0]);facEdit()}},'Up').disabled=n===0;
+    b('↓','fac-ic',()=>{if(n<rows.length-1){rows.splice(n+1,0,rows.splice(n,1)[0]);facEdit()}},'Down').disabled=n===rows.length-1;
+    b('×','fac-ic',()=>{rows.splice(n,1);facEdit()},'Delete');
+    ol.appendChild(li);
+  });
+  facMark();
+}
+function facEdit(){if(fac.i>=DB.prog.length)fac.i=0;fac.hit=-1;writeDB();facRows()}
+function facPick(btn,list,cur,set,acts){
+  const pk=$('facPick');
+  pk.textContent='';pk.classList.toggle('acts',!!acts);
+  for(const [t,x] of list){const e=document.createElement('button');e.type='button';e.className='lnk'+(x===cur?' cur':'');e.textContent=t;
+    e.addEventListener('click',ev=>{ev.stopPropagation();set(x);pk.hidden=true;facEdit()});pk.appendChild(e)}
+  pk.hidden=false;
+  const b=btn.getBoundingClientRect(),w=pk.offsetWidth,h=pk.offsetHeight;
+  let x=Math.min(Math.max(8,b.left+b.width/2-w/2),window.innerWidth-w-8),y=b.bottom+4;
+  if(y+h>window.innerHeight-8)y=Math.max(8,b.top-h-4);
+  pk.style.left=x+'px';pk.style.top=y+'px';
+}
+document.addEventListener('click',e=>{const pk=$('facPick');if(!pk.hidden&&!pk.contains(e.target))pk.hidden=true});
+function facShow(){if(!$('facRows').children.length)facRows();else facMark()}
+function facStop(why){
+  clearTimeout(fac.timer);fac.timer=0;fac.on=false;fac.hit=-1;fac.why=why;
+  if($('facRows'))facMark();
+}
+const facWait=ms=>{fac.timer=setTimeout(facTick,ms/fac.speed)};
+function facDo(a){
+  const before=st.steps;fac.auto=true;let ok=false;
+  const rot={DR:['outer',1],DL:['outer',-1],IR:['inner',1],IL:['inner',-1]}[a];
+  if(rot){const [r,k]=rot;ok=act(()=>rotate(r,k));if(ok){const from=vis[r]-k*ST[r];vis[r]=from;snap[r]={from,t:performance.now()};requestDraw()}}
+  else ok=act(()=>tapCell(FCELL['ABC'.indexOf(a[1])]));
+  fac.auto=false;
+  if(ok)fac.streak+=st.steps-before;
+  return ok;
+}
+function facTick(){
+  fac.timer=0;if(!fac.on)return;
+  if(over){facStop('GAME OVER');return}
+  if(drag){facWait(120);return}
+  const rows=facProg();
+  if(!rows.length){facStop('No rows');return}
+  if(fac.hit>=0){fac.hit=-1;fac.i=0;facMark();facWait(260);return}
+  const r=rows[fac.i];
+  if(frow(r.c,FCELL.map(get))){
+    fac.hit=fac.i;facMark();
+    if(!facDo(r.a)){facStop(`Row ${fac.i+1}: nothing changed`);return}
+    if(fac.streak>=FGOAL&&!fac.clear){fac.clear=true;const rc=recOf('F');rc.cleared=true;writeDB()}
+    facMark();
+    if(over){facStop('GAME OVER');return}
+    facWait(420);return;
+  }
+  if(fac.i>=rows.length-1){facStop('No row matched');return}
+  fac.i++;facMark();facWait(260);
+}
+$('facPlay').addEventListener('click',e=>{e.stopPropagation();
+  if(fac.on){facStop('Paused');return}
+  if(over)return;
+  fac.on=true;fac.i=0;fac.hit=-1;fac.why='';facMark();facWait(260)});
+$('facSpeed').addEventListener('click',e=>{e.stopPropagation();fac.speed=fac.speed>=4?1:fac.speed*2;$('facSpeed').textContent=fac.speed+'×'});
+$('facAdd').addEventListener('click',e=>{e.stopPropagation();facProg().push({c:['any','any','any'],a:'DR'});facEdit()});
+
 /* 最後に遊んだモードの続きから。読めなかったとき（Pop3 が内周4マスだった頃の保存など）は、同じモードで新しく始める */
-setGeom(4);layout();loadDB();if(!loadGame(DB.last))newGame(DB.last);save();requestDraw();
+setGeom(4);layout();loadDB();facProg();{const q=(new URLSearchParams(location.search).get('mode')||location.hash.slice(1)).toLowerCase(),sg={original:'A',hook:'B',pop3:'T',ring3:'R',factory:'F'}[q];if(sg)DB.last=sg;if(location.search||location.hash)try{history.replaceState(null,'',location.pathname)}catch(e){}}if(!loadGame(DB.last))newGame(DB.last);save();requestDraw();
 }
 </script>
 </body>
