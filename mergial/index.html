@@ -115,6 +115,7 @@ button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
 .fac-play{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}
 .fac-play svg{display:block;pointer-events:none}
 .fac .lnk{color:var(--ink);text-shadow:none;font-size:14px}
+.fac .lnk:disabled{opacity:.35;cursor:default}
 .fac-stat{flex:1;font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums;text-align:right}
 .fac-stat b{color:var(--ink)}
 .fac-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
@@ -130,6 +131,11 @@ button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
 .fac-grip{min-height:34px;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:16px;cursor:grab;touch-action:none}
 .fac-row.drag{opacity:.6;border-color:var(--sub)}
 .fac-add{margin-top:6px}
+.fac-tabs{display:flex;align-items:flex-end;gap:2px;margin:0 0 8px;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden}
+.fac-tab{min-height:34px;min-width:40px;padding:0 12px;margin-bottom:-1px;border:1px solid transparent;border-radius:8px 8px 0 0;background:transparent;color:var(--sub);font-size:13px;font-weight:700;white-space:nowrap;flex-shrink:0}
+.fac-tab.on{color:var(--ink);background:var(--bg);border-color:var(--line) var(--line) var(--bg)}
+.fac-tadd{font-weight:400;font-size:16px}
+.fac-tmore{margin-left:auto;font-size:16px;letter-spacing:1px}
 .fac-pick{position:fixed;z-index:20;right:auto;width:max-content;display:grid;grid-template-columns:repeat(3,auto);gap:2px 10px;align-items:center}
 .fac-pick.acts{grid-template-columns:auto}
 .fac-pick .lnk.cur{color:var(--sub)}
@@ -141,8 +147,10 @@ button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
   <div class="fac-bar">
     <button class="fac-play" id="facPlay" type="button" aria-label="Play"></button>
     <button class="lnk" id="facSpeed" type="button">1×</button>
+    <button class="lnk" id="facUndo" type="button" disabled hidden>Undo</button>
     <span class="fac-stat" id="facStat"></span>
   </div>
+  <div class="fac-tabs" id="facTabs"></div>
   <div class="fac-head"><span></span><span>A</span><span>B</span><span>C</span><span>D</span><span></span><span></span><span></span></div>
   <ol class="fac-rows" id="facRows"></ol>
   <button class="lnk fac-add" id="facAdd" type="button">+ Row</button>
@@ -291,7 +299,7 @@ function layout(){
   if(NR){r0=R*.2;r1=R*.42;r2=R*.68;r3=R*.948}
   requestDraw();
 }
-const clone=s=>({c:s.c,inner:s.inner.slice(),outer:s.outer.slice(),rim:(s.rim||[]).slice(),score:s.score,steps:s.steps,stage:s.stage});
+const clone=s=>({c:s.c,inner:s.inner.slice(),outer:s.outer.slice(),rim:(s.rim||[]).slice(),score:s.score,steps:s.steps,stage:s.stage,seed:s.seed});
 /* ステージ＝壁の配置。1が「つながる（壁なし）」、0が「壁あり」。位置は盤面に固定で、タイルはその上を回る
    ob[k]: 外周 k と k+1 の境目 / ib[j]: 内周 j と j+1 の境目 / rad[k]: 外周 k とそれに重なる内周の境目 / cen[j]: 中心と内周 j の境目
    （外周 k は12時から時計回り45°ずつ、内周 j は90°ずつ） */
@@ -313,18 +321,19 @@ const ODD=()=>TRIO()||!!SG().p235;
 const SG=()=>STAGES[st&&st.stage]||STAGES.A;
 function newGame(stage){
   const sg=STAGES[stage]?stage:((st&&st.stage)||'A');setGeom(STAGES[sg].ni||4,STAGES[sg].nr);
-  st={c:0,inner:Array(NI).fill(0),outer:Array(NO).fill(0),rim:Array(NR).fill(0),score:0,steps:0,stage:sg};
+  st={c:0,inner:Array(NI).fill(0),outer:Array(NO).fill(0),rim:Array(NR).fill(0),score:0,steps:0,stage:sg,seed:Math.random()*4294967296>>>0};
   over=false;pops=[];anim=null;animEnd=0;
   const sr=STAGES[sg].startRings;
   if(sr){for(const r in sr)for(let i=0;i<sr[r];i++)spawn(r)}else{spawn();spawn()}
-  hideOv();fac.streak=0;fac.clear=false;facStop('');ui();
+  hideOv();fac.streak=0;fac.clear=false;fac.hist=[];facStop('');ui();
 }
 /* タイルは合体と回転でしか動かないので、新しいタイルは盤面全体の空きマスにランダムで出す */
 /* ring を渡すと、そのリングの空きマスだけに出す（Ring3 の開始配置用） */
+function rnd(){if(!SG().fac)return Math.random();let t=st.seed=(st.seed+0x6D2B79F5)>>>0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
 function spawn(ring){
   const e=CELLS.filter(c=>!get(c)&&(!ring||c[0]===ring));
   if(!e.length)return false;
-  const c=e[Math.random()*e.length|0];{const r=Math.random();put(c,SG().p235?(r<.4?2:r<.7?3:5):TRIO()?(r<.5?2:r<.9?3:4):(r<.9?2:4))}   /* Ring3 は 2:40% 3:30% 5:30%、Pop3 は 2:50% 3:40% 4:10%、それ以外は 2:90% 4:10% */
+  const c=e[rnd()*e.length|0];{const r=rnd();put(c,SG().p235?(r<.4?2:r<.7?3:5):TRIO()?(r<.5?2:r<.9?3:4):(r<.9?2:4))}   /* Ring3 は 2:40% 3:30% 5:30%、Pop3 は 2:50% 3:40% 4:10%、それ以外は 2:90% 4:10% */
   pops.push({ring:c[0],i:c[1],t:Math.max(performance.now(),animEnd),k:'s'});
   return true;
 }
@@ -380,7 +389,9 @@ function tapCell(cell){
 function act(fn){
   if(!fac.auto)fac.streak=0;
   anim=null;animEnd=0;
+  const was=SG().fac?clone(st):null;
   if(!fn())return false;
+  if(was){fac.hist.push(was);if(fac.hist.length>200)fac.hist.shift()}
   /* 新しいタイルが出た手だけステップに数える（満杯での回転は数えない） */
   if(spawn())st.steps++;ui();
   if(isOver()){over=true;noteOver();showOv('GAME OVER',`${st.score} points / ${st.steps} steps`);$('share').hidden=false}
@@ -891,7 +902,7 @@ function noteRec(){
 function noteOver(){const r=recOf(st.stage);
   if(r.maxOver==null)r.maxOver=r.overs===1?r.minOver:null;   /* 最長を記録する前の保存：GAME OVERが1回だけなら最短＝最長 */
   r.overs++;if(r.minOver===null||st.steps<r.minOver)r.minOver=st.steps;if(r.maxOver===null||st.steps>r.maxOver)r.maxOver=st.steps}
-function writeDB(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(DB))}catch(e){}}
+function writeDB(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(DB,(k,v)=>k==='prog'?undefined:v))}catch(e){}}
 function save(){
   if(!st)return;noteRec();DB.last=st.stage;
   if(over)delete DB.games[st.stage];else DB.games[st.stage]={st:clone(st)};
@@ -907,15 +918,15 @@ function loadGame(sg){
     setGeom(STAGES[sg].ni||4,STAGES[sg].nr);
     const rim=Array.isArray(t.rim)?t.rim:[];
     if(!ok(t.inner)||t.inner.length!==NI||!ok(t.outer)||t.outer.length!==NO||!ok(rim)||rim.length!==NR||!Number.isFinite(t.c)){delete DB.games[sg];return false}
-    st={c:t.c,inner:t.inner.slice(),outer:t.outer.slice(),rim:rim.slice(),score:+t.score||0,steps:+t.steps||0,stage:sg};over=false;pops=[];anim=null;animEnd=0;
+    st={c:t.c,inner:t.inner.slice(),outer:t.outer.slice(),rim:rim.slice(),score:+t.score||0,steps:+t.steps||0,stage:sg,seed:Number.isFinite(t.seed)?t.seed>>>0:Math.random()*4294967296>>>0};over=false;pops=[];anim=null;animEnd=0;
     if(isOver()){delete DB.games[sg];return false}
-    hideOv();ui();return true;
+    hideOv();fac.hist=[];ui();return true;
   }catch(e){delete DB.games[sg];return false}
 }
 /* 保存全体を読む。モード別になる前の保存（v1・旧名）は、そのモードの遊びかけとして1回だけ移す */
 function loadDB(){
   try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
-    if(d&&typeof d==='object'&&d.games&&typeof d.games==='object')DB={v:2,last:STAGES[d.last]?d.last:'A',games:d.games,rec:(d.rec&&typeof d.rec==='object')?d.rec:{},prog:d.prog};
+    if(d&&typeof d==='object'&&d.games&&typeof d.games==='object')DB={v:2,last:STAGES[d.last]?d.last:'A',games:d.games,rec:(d.rec&&typeof d.rec==='object')?d.rec:{},prog:d.prog,sets:d.sets,ptab:d.ptab};
   }catch(e){}
   for(const k of [OLD_SAVE_KEY,V1_KEY]){
     try{const raw=localStorage.getItem(k);if(raw===null)continue;
@@ -933,18 +944,30 @@ function facTags(now){const lf=R*.13;FCELL.forEach((c,n)=>{const [r,i]=c,a=r==='
     ctx.save();ctx.globalAlpha=.55;ctx.fillStyle='#e5484d';ctx.font=`800 ${lf}px "M PLUS 1p",system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('ABCD'[n],lx,ly+lf*.04);ctx.restore()});}
 const FVALS=['N','2N','>N','<N','N/2','!N','any'];
 const FACTS={DR:'Outer Right',DL:'Outer Left',IR:'Inner Right',IL:'Inner Left',MA:'Merge A',MB:'Merge B',MC:'Merge C',MD:'Merge D'};
+const fan=a=>FACTS[a]||(a==='T?'?'Go to —':'Go to Tab '+(+a.slice(1)+1));
 const FGOAL=100;
-const fac={on:false,i:0,hit:-1,speed:1,streak:0,timer:0,auto:false,why:'',clear:false};
+const fac={on:false,i:0,hit:-1,speed:1,streak:0,timer:0,auto:false,why:'',clear:false,hist:[],jump:null,seen:new Set()};
 const fv=v=>v==='>N'?'> N':v==='<N'?'< N':v==='!N'?'not N':String(v);
 const fmatch=(k,v,N)=>{if(k==='any')return true;const t=v>0;if(k==='!N')return !(t&&v===N);return t&&(k==='N'?v===N:k==='2N'?v===2*N:k==='N/2'?v===N/2:k==='>N'?v>N:k==='<N'?v<N:false)};
 function frow(c,vs){const Ns=new Set();for(let k=0;k<14;k++)Ns.add(2**k);
   vs.forEach(v=>{if(v>0)[v,v/2,v*2,v-1,v+1].forEach(x=>x>0&&Ns.add(x))});
   for(const N of Ns)if(c.every((k,j)=>fmatch(k,vs[j],N)))return true;return false}
+function facFix(p){
+  if(Array.isArray(p))p.forEach(r=>{if(r&&Array.isArray(r.c)&&r.c.length===3)r.c.push('any')});
+  const ok=r=>r&&Array.isArray(r.c)&&r.c.length===4&&r.c.every(v=>FVALS.includes(v))&&(FACTS[r.a]||/^T(\d|\?)$/.test(r.a));
+  return Array.isArray(p)&&p.every(ok)?p:[{c:['N','N','N','any'],a:'DR'},{c:['N','N','2N','any'],a:'DL'},{c:['N','N','N','any'],a:'MA'}];
+}
 function facProg(){
-  if(Array.isArray(DB.prog))DB.prog.forEach(r=>{if(r&&Array.isArray(r.c)&&r.c.length===3)r.c.push('any')});
-  const ok=r=>r&&Array.isArray(r.c)&&r.c.length===4&&r.c.every(v=>FVALS.includes(v))&&FACTS[r.a];
-  if(!Array.isArray(DB.prog)||!DB.prog.every(ok))DB.prog=[{c:['N','N','N','any'],a:'DR'},{c:['N','N','2N','any'],a:'DL'},{c:['N','N','N','any'],a:'MA'}];
-  return DB.prog;
+  if(!Array.isArray(DB.sets)||!DB.sets.length)DB.sets=[DB.prog];
+  DB.sets=DB.sets.map(facFix);DB.ptab=Math.min(Math.max(0,DB.ptab|0),DB.sets.length-1);
+  return DB.prog=DB.sets[DB.ptab];
+}
+function facTabs(){
+  const t=$('facTabs');t.textContent='';
+  const b=(txt,cls,fn,lab)=>{const e=document.createElement('button');e.type='button';e.className=cls;e.textContent=txt;if(lab)e.setAttribute('aria-label',lab);e.addEventListener('click',ev=>{ev.stopPropagation();fn(e)});t.appendChild(e);return e};
+  DB.sets.forEach((_,i)=>{const e=b('Tab '+(i+1),'fac-tab'+(i===DB.ptab?' on':''),()=>{if(i===DB.ptab)return;DB.ptab=i;facProg();fac.i=0;fac.hit=-1;writeDB();facRows()},'Tab '+(i+1));if(i===DB.ptab)e.setAttribute('aria-current','true')});
+  if(DB.sets.length<6)b('+','fac-tab fac-tadd',()=>{DB.sets.push(JSON.parse(JSON.stringify(DB.prog)));DB.ptab=DB.sets.length-1;facProg();fac.i=0;fac.hit=-1;writeDB();facRows()},'New tab');
+  if(DB.sets.length>1)b('…','fac-tab fac-tmore',e=>facPick(e,[['Delete tab '+(DB.ptab+1),'del']],null,()=>{const k=DB.ptab;DB.sets.splice(k,1);DB.sets.forEach(p=>p.forEach(r=>{const m=/^T(\d)$/.exec(r.a);if(m)r.a=+m[1]===k?'T?':+m[1]>k?'T'+(m[1]-1):r.a}));DB.ptab=Math.max(0,DB.ptab-1);facProg();fac.i=0},true),'More');
 }
 const PLAY='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 const PAUSE='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
@@ -956,17 +979,18 @@ function facStat(){
 function facMark(){
   $('facRows').querySelectorAll('.fac-row').forEach((li,n)=>{li.classList.toggle('cur',fac.on&&n===fac.i&&fac.hit<0);li.classList.toggle('hit',n===fac.hit)});
   const p=$('facPlay'),pl=fac.on?'Pause':'Play';if(p.dataset.st!==pl){p.dataset.st=pl;p.innerHTML=fac.on?PAUSE:PLAY;p.setAttribute('aria-label',pl)}
+  $('facUndo').disabled=!fac.hist.length;
   facStat();
 }
 function facRows(){
-  const rows=facProg(),ol=$('facRows');ol.textContent='';
+  const rows=facProg(),ol=$('facRows');ol.textContent='';facTabs();
   rows.forEach((r,n)=>{
     const li=document.createElement('li');li.className='fac-row';li.dataset.n=n;
     {const g=document.createElement('span');g.className='fac-grip';g.textContent='⠿';g.setAttribute('aria-label','Drag');g.addEventListener('pointerdown',ev=>facDrag(ev,li));li.appendChild(g)}
     const b=(t,cls,fn,lab)=>{const e=document.createElement('button');e.type='button';e.className=cls;e.textContent=t;if(lab)e.setAttribute('aria-label',lab);e.addEventListener('click',ev=>{ev.stopPropagation();fn(e)});li.appendChild(e);return e};
     r.c.forEach((v,k)=>{const L=FVALS;b(fv(v),'fac-chip'+(v==='any'?' w':''),e=>facPick(e,L.map(x=>[fv(x),x]),v,x=>{r.c[k]=x}),'ABCD'[k])});
     const ar=document.createElement('span');ar.className='ar';ar.textContent='→';li.appendChild(ar);
-    b(FACTS[r.a],'fac-chip fac-act',e=>facPick(e,Object.entries(FACTS).map(([k,t])=>[t,k]),r.a,x=>{r.a=x},true));
+    b(fan(r.a),'fac-chip fac-act',e=>facPick(e,[...Object.entries(FACTS).map(([k,t])=>[t,k]),...DB.sets.map((_,j)=>j).filter(j=>j!==DB.ptab).map(j=>[fan('T'+j),'T'+j])],r.a,x=>{r.a=x},true));
     b('×','fac-ic',()=>{rows.splice(n,1);facEdit()},'Delete');
     ol.appendChild(li);
   });
@@ -977,7 +1001,7 @@ function facDrag(ev,li){
   const mv=e=>{const sib=[...ol.children].filter(x=>x!==li);let at=sib.find(x=>{const b=x.getBoundingClientRect();return e.clientY<b.top+b.height/2});
     if(at)ol.insertBefore(li,at);else ol.appendChild(li)};
   const up=()=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
-    li.classList.remove('drag');const old=DB.prog.slice();DB.prog=[...ol.children].map(x=>old[+x.dataset.n]);facEdit()};
+    li.classList.remove('drag');const old=DB.prog.slice();DB.prog=DB.sets[DB.ptab]=[...ol.children].map(x=>old[+x.dataset.n]);facEdit()};
   document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
 }
 function facEdit(){if(fac.i>=DB.prog.length)fac.i=0;fac.hit=-1;writeDB();facRows()}
@@ -995,7 +1019,7 @@ function facPick(btn,list,cur,set,acts){
 document.addEventListener('click',e=>{const pk=$('facPick');if(!pk.hidden&&!pk.contains(e.target))pk.hidden=true});
 function facShow(){if(!$('facRows').children.length)facRows();else facMark()}
 function facStop(why){
-  clearTimeout(fac.timer);fac.timer=0;fac.on=false;fac.hit=-1;fac.why=why;
+  clearTimeout(fac.timer);fac.timer=0;fac.on=false;fac.hit=-1;fac.jump=null;fac.why=why;
   if($('facRows'))facMark();
 }
 const facWait=ms=>{fac.timer=setTimeout(facTick,ms/fac.speed)};
@@ -1005,7 +1029,7 @@ function facDo(a){
   if(rot){const [r,k]=rot;ok=act(()=>rotate(r,k));if(ok){const from=vis[r]-k*ST[r];vis[r]=from;snap[r]={from,t:performance.now()};requestDraw()}}
   else ok=act(()=>tapCell(FCELL['ABCD'.indexOf(a[1])]));
   fac.auto=false;
-  if(ok)fac.streak+=st.steps-before;
+  if(ok){fac.streak+=st.steps-before;fac.seen.clear()}
   return ok;
 }
 function facTick(){
@@ -1014,8 +1038,15 @@ function facTick(){
   if(drag){facWait(120);return}
   const rows=facProg();
   if(!rows.length){facStop('No rows');return}
+  if(fac.jump!=null){DB.ptab=fac.jump;fac.jump=null;facProg();fac.i=0;fac.hit=-1;writeDB();facRows();facWait(260);return}
   if(fac.hit>=0){fac.hit=-1;fac.i=0;facMark();facWait(260);return}
   const r=rows[fac.i];
+  if(r.a[0]==='T'&&frow(r.c,FCELL.map(get))){
+    const t=+r.a.slice(1);
+    if(!(t>=0&&t<DB.sets.length)){facStop(`Row ${fac.i+1}: no tab`);return}
+    fac.seen.add(DB.ptab);if(fac.seen.has(t)){fac.hit=fac.i;facStop(`Row ${fac.i+1}: tabs loop with no move`);return}
+    fac.hit=fac.i;facMark();fac.jump=t;facWait(420);return;
+  }
   if(frow(r.c,FCELL.map(get))){
     fac.hit=fac.i;facMark();
     if(!facDo(r.a)){facStop(`Row ${fac.i+1}: nothing changed`);return}
@@ -1030,8 +1061,10 @@ function facTick(){
 $('facPlay').addEventListener('click',e=>{e.stopPropagation();
   if(fac.on){facStop('Paused');return}
   if(over)return;
-  fac.on=true;fac.i=0;fac.hit=-1;fac.why='';facMark();facWait(260)});
+  fac.on=true;fac.i=0;fac.hit=-1;fac.jump=null;fac.seen.clear();fac.why='';facMark();facWait(260)});
 $('facSpeed').addEventListener('click',e=>{e.stopPropagation();facPick($('facSpeed'),[.5,1,2,4].map(x=>[x+'×',x]),fac.speed,x=>{fac.speed=x;$('facSpeed').textContent=x+'×'},true)});
+function facUndo(){if(!fac.hist.length||drag)return;facStop('');st=fac.hist.pop();over=false;pops=[];anim=null;animEnd=0;for(const r in vis){vis[r]=0;snap[r]=null}fac.streak=0;hideOv();ui();save()}
+$('facUndo').addEventListener('click',e=>{e.stopPropagation();facUndo()});
 $('facAdd').addEventListener('click',e=>{e.stopPropagation();facProg().push({c:['any','any','any','any'],a:'DR'});facEdit()});
 
 /* 最後に遊んだモードの続きから。読めなかったとき（Pop3 が内周4マスだった頃の保存など）は、同じモードで新しく始める */
