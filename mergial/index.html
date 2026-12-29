@@ -118,7 +118,7 @@ button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
 .fac-stat{flex:1;font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums;text-align:right}
 .fac-stat b{color:var(--ink)}
 .fac-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
-.fac-row,.fac-head{display:grid;grid-template-columns:40px 40px 40px 12px minmax(78px,1fr) 26px 26px 26px;gap:3px;align-items:center;padding:4px;border-radius:10px;border:2px solid transparent}
+.fac-row,.fac-head{display:grid;grid-template-columns:26px 38px 38px 38px 38px 12px minmax(78px,1fr) 30px;gap:3px;align-items:center;padding:4px;border-radius:10px;border:2px solid transparent}
 .fac-head{padding-top:0;padding-bottom:0;font-size:13px;font-weight:700;color:var(--sub);text-align:center}
 .fac-row.cur{border-color:var(--sub);background:var(--btn)}
 .fac-row.hit{border-color:#e0a030;background:color-mix(in srgb,#e0a030 22%,var(--btn))}
@@ -127,7 +127,8 @@ button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
 .fac-chip.w{color:var(--sub);font-weight:400}
 .fac-act{text-align:left;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fac-ic{min-height:30px;padding:0;border:0;background:transparent;color:var(--sub);font-size:15px}
-.fac-ic:disabled{opacity:.25}
+.fac-grip{min-height:34px;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:16px;cursor:grab;touch-action:none}
+.fac-row.drag{opacity:.6;border-color:var(--sub)}
 .fac-add{margin-top:6px}
 .fac-pick{position:fixed;z-index:20;right:auto;width:max-content;display:grid;grid-template-columns:repeat(3,auto);gap:2px 10px;align-items:center}
 .fac-pick.acts{grid-template-columns:auto}
@@ -142,7 +143,7 @@ button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
     <button class="lnk" id="facSpeed" type="button">1×</button>
     <span class="fac-stat" id="facStat"></span>
   </div>
-  <div class="fac-head"><span>A</span><span>B</span><span>C</span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="fac-head"><span></span><span>A</span><span>B</span><span>C</span><span>D</span><span></span><span></span><span></span></div>
   <ol class="fac-rows" id="facRows"></ol>
   <button class="lnk fac-add" id="facAdd" type="button">+ Row</button>
 </section>
@@ -927,12 +928,12 @@ function loadDB(){
   writeDB();
 }
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-const FCELL=[['inner',1],['outer',2],['outer',3]];
+const FCELL=[['inner',1],['outer',2],['outer',3],['outer',4]];
 let LQ=null;
-function facTags(now){const lf=R*.13;FCELL.forEach((c,n)=>{const [r,i]=c,a=r==='outer'?angO(i):angI(i),m=r==='outer'?(r1+r2)/2:(r0+r1)/2,lx=cx+Math.cos(a)*m+R*.08,ly=cy+Math.sin(a)*m-R*.105-lf*.146;
-    ctx.save();ctx.globalAlpha=.55;ctx.fillStyle='#e5484d';ctx.font=`800 ${lf}px "M PLUS 1p",system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('ABC'[n],lx,ly+lf*.04);ctx.restore()});}
+function facTags(now){const lf=R*.13;FCELL.forEach((c,n)=>{const [r,i]=c,a=r==='outer'?angO(i):angI(i),m=r==='outer'?(r1+r2)/2:(r0+r1)/2,o=[(n===3?-1:1)*R*.08,R*.105+lf*.146],lx=cx+Math.cos(a)*m+o[0],ly=cy+Math.sin(a)*m-o[1];
+    ctx.save();ctx.globalAlpha=.55;ctx.fillStyle='#e5484d';ctx.font=`800 ${lf}px "M PLUS 1p",system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('ABCD'[n],lx,ly+lf*.04);ctx.restore()});}
 const FVALS=['N','2N','>N','<N','N/2','!N','any'];
-const FACTS={DR:'Outer Right',DL:'Outer Left',IR:'Inner Right',IL:'Inner Left',MA:'Merge A',MB:'Merge B',MC:'Merge C'};
+const FACTS={DR:'Outer Right',DL:'Outer Left',IR:'Inner Right',IL:'Inner Left',MA:'Merge A',MB:'Merge B',MC:'Merge C',MD:'Merge D'};
 const FGOAL=100;
 const fac={on:false,i:0,hit:-1,speed:1,streak:0,timer:0,auto:false,why:'',clear:false};
 const fv=v=>v==='>N'?'> N':v==='<N'?'< N':v==='!N'?'not N':String(v);
@@ -941,8 +942,9 @@ function frow(c,vs){const Ns=new Set();for(let k=0;k<14;k++)Ns.add(2**k);
   vs.forEach(v=>{if(v>0)[v,v/2,v*2,v-1,v+1].forEach(x=>x>0&&Ns.add(x))});
   for(const N of Ns)if(c.every((k,j)=>fmatch(k,vs[j],N)))return true;return false}
 function facProg(){
-  const ok=r=>r&&Array.isArray(r.c)&&r.c.length===3&&r.c.every(v=>FVALS.includes(v))&&FACTS[r.a];
-  if(!Array.isArray(DB.prog)||!DB.prog.every(ok))DB.prog=[{c:['N','N','N'],a:'DR'},{c:['N','N','2N'],a:'DL'},{c:['N','N','N'],a:'MA'}];
+  if(Array.isArray(DB.prog))DB.prog.forEach(r=>{if(r&&Array.isArray(r.c)&&r.c.length===3)r.c.push('any')});
+  const ok=r=>r&&Array.isArray(r.c)&&r.c.length===4&&r.c.every(v=>FVALS.includes(v))&&FACTS[r.a];
+  if(!Array.isArray(DB.prog)||!DB.prog.every(ok))DB.prog=[{c:['N','N','N','any'],a:'DR'},{c:['N','N','2N','any'],a:'DL'},{c:['N','N','N','any'],a:'MA'}];
   return DB.prog;
 }
 const PLAY='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
@@ -960,17 +962,24 @@ function facMark(){
 function facRows(){
   const rows=facProg(),ol=$('facRows');ol.textContent='';
   rows.forEach((r,n)=>{
-    const li=document.createElement('li');li.className='fac-row';
+    const li=document.createElement('li');li.className='fac-row';li.dataset.n=n;
+    {const g=document.createElement('span');g.className='fac-grip';g.textContent='⠿';g.setAttribute('aria-label','Drag');g.addEventListener('pointerdown',ev=>facDrag(ev,li));li.appendChild(g)}
     const b=(t,cls,fn,lab)=>{const e=document.createElement('button');e.type='button';e.className=cls;e.textContent=t;if(lab)e.setAttribute('aria-label',lab);e.addEventListener('click',ev=>{ev.stopPropagation();fn(e)});li.appendChild(e);return e};
-    r.c.forEach((v,k)=>{const L=FVALS;b(fv(v),'fac-chip'+(v==='any'?' w':''),e=>facPick(e,L.map(x=>[fv(x),x]),v,x=>{r.c[k]=x}),'ABC'[k])});
+    r.c.forEach((v,k)=>{const L=FVALS;b(fv(v),'fac-chip'+(v==='any'?' w':''),e=>facPick(e,L.map(x=>[fv(x),x]),v,x=>{r.c[k]=x}),'ABCD'[k])});
     const ar=document.createElement('span');ar.className='ar';ar.textContent='→';li.appendChild(ar);
     b(FACTS[r.a],'fac-chip fac-act',e=>facPick(e,Object.entries(FACTS).map(([k,t])=>[t,k]),r.a,x=>{r.a=x},true));
-    b('↑','fac-ic',()=>{if(n>0){rows.splice(n-1,0,rows.splice(n,1)[0]);facEdit()}},'Up').disabled=n===0;
-    b('↓','fac-ic',()=>{if(n<rows.length-1){rows.splice(n+1,0,rows.splice(n,1)[0]);facEdit()}},'Down').disabled=n===rows.length-1;
     b('×','fac-ic',()=>{rows.splice(n,1);facEdit()},'Delete');
     ol.appendChild(li);
   });
   facMark();
+}
+function facDrag(ev,li){
+  ev.preventDefault();const ol=$('facRows');li.classList.add('drag');
+  const mv=e=>{const sib=[...ol.children].filter(x=>x!==li);let at=sib.find(x=>{const b=x.getBoundingClientRect();return e.clientY<b.top+b.height/2});
+    if(at)ol.insertBefore(li,at);else ol.appendChild(li)};
+  const up=()=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
+    li.classList.remove('drag');const old=DB.prog.slice();DB.prog=[...ol.children].map(x=>old[+x.dataset.n]);facEdit()};
+  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
 }
 function facEdit(){if(fac.i>=DB.prog.length)fac.i=0;fac.hit=-1;writeDB();facRows()}
 function facPick(btn,list,cur,set,acts){
@@ -995,7 +1004,7 @@ function facDo(a){
   const before=st.steps;fac.auto=true;let ok=false;
   const rot={DR:['outer',1],DL:['outer',-1],IR:['inner',1],IL:['inner',-1]}[a];
   if(rot){const [r,k]=rot;ok=act(()=>rotate(r,k));if(ok){const from=vis[r]-k*ST[r];vis[r]=from;snap[r]={from,t:performance.now()};requestDraw()}}
-  else ok=act(()=>tapCell(FCELL['ABC'.indexOf(a[1])]));
+  else ok=act(()=>tapCell(FCELL['ABCD'.indexOf(a[1])]));
   fac.auto=false;
   if(ok)fac.streak+=st.steps-before;
   return ok;
@@ -1023,8 +1032,8 @@ $('facPlay').addEventListener('click',e=>{e.stopPropagation();
   if(fac.on){facStop('Paused');return}
   if(over)return;
   fac.on=true;fac.i=0;fac.hit=-1;fac.why='';facMark();facWait(260)});
-$('facSpeed').addEventListener('click',e=>{e.stopPropagation();fac.speed=fac.speed>=4?1:fac.speed*2;$('facSpeed').textContent=fac.speed+'×'});
-$('facAdd').addEventListener('click',e=>{e.stopPropagation();facProg().push({c:['any','any','any'],a:'DR'});facEdit()});
+$('facSpeed').addEventListener('click',e=>{e.stopPropagation();facPick($('facSpeed'),[.5,1,2,4].map(x=>[x+'×',x]),fac.speed,x=>{fac.speed=x;$('facSpeed').textContent=x+'×'},true)});
+$('facAdd').addEventListener('click',e=>{e.stopPropagation();facProg().push({c:['any','any','any','any'],a:'DR'});facEdit()});
 
 /* 最後に遊んだモードの続きから。読めなかったとき（Pop3 が内周4マスだった頃の保存など）は、同じモードで新しく始める */
 setGeom(4);layout();loadDB();facProg();{const q=(new URLSearchParams(location.search).get('mode')||location.hash.slice(1)).toLowerCase(),sg={original:'A',hook:'B',pop3:'T',ring3:'R',factory:'F'}[q];if(sg)DB.last=sg;if(location.search||location.hash)try{history.replaceState(null,'',location.pathname)}catch(e){}}if(!loadGame(DB.last))newGame(DB.last);save();requestDraw();
