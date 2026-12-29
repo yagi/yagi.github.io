@@ -113,7 +113,7 @@ button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
 .fac[hidden]{display:none}
 .fac-bar{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .fac-play{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}
-.fac-play svg{display:block}
+.fac-play svg{display:block;pointer-events:none}
 .fac .lnk{color:var(--ink);text-shadow:none;font-size:14px}
 .fac-stat{flex:1;font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums;text-align:right}
 .fac-stat b{color:var(--ink)}
@@ -302,7 +302,7 @@ const STAGES={
   T:{ob:[1,0,1,0,1,0,1,1],ib:[1,1,0,1,1,0],rad:[1,1,1,1,1,1,1,0],cen:[0,1,1,1,1,1],trio:1,ni:6},
   /* Ring3：Original の外にリングを1本足す。外のリングは16マス。壁は1枚もない（どこでも隣とつながる）。
      2:40% 3:30% 5:30% で出る。始めは内周に1枚、外周に2枚、外のリングに4枚（中心は空。ほかのモードは盤面全体に2枚）。rb[m]: 外のリング m と m+1 の境目 / rr[m]: 外のリング m と内側の外周の境目 */
-  F:{ob:[1,0,1,0,1,0,1,0],ib:[1,0,1,0],rad:[1,1,1,1,1,1,1,1],cen:[1,1,1,1],fac:1},
+  F:{ob:[1,0,1,0,1,0,1,1],ib:[1,0,1,0],rad:[1,1,1,1,1,1,1,0],cen:[0,1,1,1],fac:1},
   R:{ob:[1,1,1,1,1,1,1,1],ib:[1,1,1,1],rad:[1,1,1,1,1,1,1,1],cen:[1,1,1,1],nr:16,
      rb:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],rr:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],p235:1,startRings:{inner:1,outer:2,rim:4}}
 };
@@ -468,8 +468,7 @@ function geom(cell,toward){
 }
 /* 合体できる隣り合い（外周ペア・内周と外周・中心と内周）は、区切りを同じ色で埋めてつなげて見せる */
 function bridges(now){
-  if(anim&&now<animEnd)return;
-  const pad=Math.max(2,R*.022)*GAP, ok=(r,i)=>popF(r,i,now).f===1;
+  const pad=Math.max(2,R*.022)*GAP, ok=(r,i)=>popF(r,i,now).f===1&&!hidden(r,i,now);
   const paint=v=>{ctx.fillStyle=col(v).f;ctx.fill()};
   const strip=(ri,ro,a0,a1)=>{ctx.beginPath();ctx.arc(cx,cy,ro,a0,a1);ctx.arc(cx,cy,ri,a1,a0,true);ctx.closePath()};
   const O=st.outer,I=st.inner,g=SG();
@@ -956,7 +955,7 @@ function facStat(){
 }
 function facMark(){
   $('facRows').querySelectorAll('.fac-row').forEach((li,n)=>{li.classList.toggle('cur',fac.on&&n===fac.i&&fac.hit<0);li.classList.toggle('hit',n===fac.hit)});
-  const p=$('facPlay');p.innerHTML=fac.on?PAUSE:PLAY;p.setAttribute('aria-label',fac.on?'Pause':'Play');
+  const p=$('facPlay'),pl=fac.on?'Pause':'Play';if(p.dataset.st!==pl){p.dataset.st=pl;p.innerHTML=fac.on?PAUSE:PLAY;p.setAttribute('aria-label',pl)}
   facStat();
 }
 function facRows(){
