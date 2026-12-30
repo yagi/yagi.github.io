@@ -118,6 +118,9 @@ button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
 .fac .lnk:disabled{opacity:.35;cursor:default}
 .fac-stat{flex:1;font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums;text-align:right}
 .fac-stat b{color:var(--ink)}
+.fac-msg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 24px;border-radius:14px;border:1px solid var(--line);background:var(--btn);color:var(--ink);box-shadow:0 8px 30px rgba(0,0,0,.35);text-align:center}
+.fac-msg[hidden]{display:none}
+.fac-msg p{margin:0;font-size:16px}
 .fac-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .fac-row,.fac-head{display:grid;grid-template-columns:26px 38px 38px 38px 38px 12px minmax(78px,1fr) 30px;gap:3px;align-items:center;padding:4px;border-radius:10px;border:2px solid transparent}
 .fac-head{padding-top:0;padding-bottom:0;font-size:13px;font-weight:700;color:var(--sub);text-align:center}
@@ -138,7 +141,8 @@ button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
 .fac-tmore{margin-left:auto;font-size:16px;letter-spacing:1px}
 .fac-pick{position:fixed;z-index:20;right:auto;width:max-content;display:grid;grid-template-columns:repeat(3,auto);gap:2px 10px;align-items:center}
 .fac-pick.acts{grid-template-columns:auto}
-.fac-pick .lnk.cur{color:var(--sub)}
+.fac-pick .lnk{padding:0 6px;border-radius:6px}
+.fac-pick .lnk.cur{background:hsl(59 40% 78%);color:#2a2620}
 @media (orientation:landscape) and (max-height:560px){
   .fac{margin:0;padding:0;width:340px;max-height:100vh;max-height:100dvh;overflow:auto}
 }
@@ -149,6 +153,7 @@ button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
     <button class="lnk" id="facSpeed" type="button">1×</button>
     <button class="lnk" id="facUndo" type="button" disabled hidden>Undo</button>
     <span class="fac-stat" id="facStat"></span>
+    <div class="fac-msg" id="facMsg" role="dialog" aria-live="polite" hidden><p>Nice! <b>100</b> auto steps in a row.</p><button class="lnk" id="facMsgOk" type="button">OK</button></div>
   </div>
   <div class="fac-tabs" id="facTabs"></div>
   <div class="fac-head"><span></span><span>A</span><span>B</span><span>C</span><span>D</span><span></span><span></span><span></span></div>
@@ -974,7 +979,7 @@ const PAUSE='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"
 function facStat(){
   const s=$('facStat');if(!s)return;
   const rc=recOf('F');
-  s.innerHTML=`Auto <b>${Math.min(fac.streak,FGOAL)}</b> / ${FGOAL}`+(rc.cleared||fac.clear?' · <b>CLEAR</b>':'')+(fac.why?`<br>${fac.why}`:'');
+  s.innerHTML=`Auto <b>${fac.streak}</b> steps`+(fac.why?`<br>${fac.why}`:'');
 }
 function facMark(){
   $('facRows').querySelectorAll('.fac-row').forEach((li,n)=>{li.classList.toggle('cur',fac.on&&n===fac.i&&fac.hit<0);li.classList.toggle('hit',n===fac.hit)});
@@ -1050,7 +1055,7 @@ function facTick(){
   if(frow(r.c,FCELL.map(get))){
     fac.hit=fac.i;facMark();
     if(!facDo(r.a)){facStop(`Row ${fac.i+1}: nothing changed`);return}
-    if(fac.streak>=FGOAL&&!fac.clear){fac.clear=true;const rc=recOf('F');rc.cleared=true;writeDB()}
+    if(fac.streak>=FGOAL&&!fac.clear){fac.clear=true;const rc=recOf('F');rc.cleared=true;writeDB();$('facMsg').hidden=false}
     facMark();
     if(over){facStop('GAME OVER');return}
     facWait(420);return;
@@ -1062,7 +1067,8 @@ $('facPlay').addEventListener('click',e=>{e.stopPropagation();
   if(fac.on){facStop('Paused');return}
   if(over)return;
   fac.on=true;fac.i=0;fac.hit=-1;fac.jump=null;fac.seen.clear();fac.why='';facMark();facWait(260)});
-$('facSpeed').addEventListener('click',e=>{e.stopPropagation();facPick($('facSpeed'),[.5,1,2,4].map(x=>[x+'×',x]),fac.speed,x=>{fac.speed=x;$('facSpeed').textContent=x+'×'},true)});
+$('facSpeed').addEventListener('click',e=>{e.stopPropagation();facPick($('facSpeed'),[.5,1,2,4,8].map(x=>[x+'×',x]),fac.speed,x=>{fac.speed=x;$('facSpeed').textContent=x+'×'},true)});
+$('facMsgOk').addEventListener('click',e=>{e.stopPropagation();$('facMsg').hidden=true});
 function facUndo(){if(!fac.hist.length||drag)return;facStop('');st=fac.hist.pop();over=false;pops=[];anim=null;animEnd=0;for(const r in vis){vis[r]=0;snap[r]=null}fac.streak=0;hideOv();ui();save()}
 $('facUndo').addEventListener('click',e=>{e.stopPropagation();facUndo()});
 $('facAdd').addEventListener('click',e=>{e.stopPropagation();facProg().push({c:['any','any','any','any'],a:'DR'});facEdit()});
