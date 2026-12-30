@@ -118,9 +118,7 @@ button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
 .fac .lnk:disabled{opacity:.35;cursor:default}
 .fac-stat{flex:1;font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums;text-align:right}
 .fac-stat b{color:var(--ink)}
-.fac-msg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 24px;border-radius:14px;border:1px solid var(--line);background:var(--btn);color:var(--ink);box-shadow:0 8px 30px rgba(0,0,0,.35);text-align:center}
-.fac-msg[hidden]{display:none}
-.fac-msg p{margin:0;font-size:16px}
+#ovs{white-space:pre-line}
 .fac-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .fac-row,.fac-head{display:grid;grid-template-columns:26px 38px 38px 38px 38px 12px minmax(78px,1fr) 30px;gap:3px;align-items:center;padding:4px;border-radius:10px;border:2px solid transparent}
 .fac-head{padding-top:0;padding-bottom:0;font-size:13px;font-weight:700;color:var(--sub);text-align:center}
@@ -151,9 +149,8 @@ button:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
   <div class="fac-bar">
     <button class="fac-play" id="facPlay" type="button" aria-label="Play"></button>
     <button class="lnk" id="facSpeed" type="button">1×</button>
-    <button class="lnk" id="facUndo" type="button" disabled>Undo</button>
+    <button class="lnk" id="facUndo" type="button" disabled hidden>Undo</button>
     <span class="fac-stat" id="facStat"></span>
-    <div class="fac-msg" id="facMsg" role="dialog" aria-live="polite" hidden><p>Nice! <b>100</b> auto steps in a row.</p><button class="lnk" id="facMsgOk" type="button">OK</button></div>
   </div>
   <div class="fac-tabs" id="facTabs"></div>
   <div class="fac-head"><span></span><span>A</span><span>B</span><span>C</span><span>D</span><span></span><span></span><span></span></div>
@@ -304,7 +301,7 @@ function layout(){
   if(NR){r0=R*.2;r1=R*.42;r2=R*.68;r3=R*.948}
   requestDraw();
 }
-const clone=s=>({c:s.c,inner:s.inner.slice(),outer:s.outer.slice(),rim:(s.rim||[]).slice(),score:s.score,steps:s.steps,stage:s.stage,seed:s.seed});
+const clone=s=>({c:s.c,inner:s.inner.slice(),outer:s.outer.slice(),rim:(s.rim||[]).slice(),score:s.score,steps:s.steps,stage:s.stage,seed:s.seed,auto:s.auto||0,run:s.run||0,runA:!!s.runA,maxM:s.maxM||0,maxA:s.maxA||0,undos:s.undos||0});
 /* ステージ＝壁の配置。1が「つながる（壁なし）」、0が「壁あり」。位置は盤面に固定で、タイルはその上を回る
    ob[k]: 外周 k と k+1 の境目 / ib[j]: 内周 j と j+1 の境目 / rad[k]: 外周 k とそれに重なる内周の境目 / cen[j]: 中心と内周 j の境目
    （外周 k は12時から時計回り45°ずつ、内周 j は90°ずつ） */
@@ -392,14 +389,14 @@ function tapCell(cell){
   return true;
 }
 function act(fn){
-  if(!fac.auto)fac.streak=0;
+  if(!fac.auto){fac.streak=0;fac.boards.clear()}
   anim=null;animEnd=0;
   const was=SG().fac?clone(st):null;
   if(!fn())return false;
   if(was){fac.hist.push(was);if(fac.hist.length>200)fac.hist.shift()}
   /* 新しいタイルが出た手だけステップに数える（満杯での回転は数えない） */
-  if(spawn())st.steps++;ui();
-  if(isOver()){over=true;noteOver();showOv('GAME OVER',`${st.score} points / ${st.steps} steps`);$('share').hidden=false}
+  if(spawn()){st.steps++;const au=!!fac.auto;if(au)st.auto=(st.auto||0)+1;st.run=st.runA===au?(st.run||0)+1:1;st.runA=au;if(au)st.maxA=Math.max(st.maxA||0,st.run);else st.maxM=Math.max(st.maxM||0,st.run)}ui();
+  if(isOver()){over=true;noteOver();showOv('GAME OVER',`${st.score} points / ${st.steps} steps`+(SG().fac?`\nManual ${st.steps-(st.auto||0)} (Max ${st.maxM||0})\nAuto ${st.auto||0} (Max ${st.maxA||0})`:''));$('share').hidden=false}
   save();
   return true;
 }
@@ -923,7 +920,7 @@ function loadGame(sg){
     setGeom(STAGES[sg].ni||4,STAGES[sg].nr);
     const rim=Array.isArray(t.rim)?t.rim:[];
     if(!ok(t.inner)||t.inner.length!==NI||!ok(t.outer)||t.outer.length!==NO||!ok(rim)||rim.length!==NR||!Number.isFinite(t.c)){delete DB.games[sg];return false}
-    st={c:t.c,inner:t.inner.slice(),outer:t.outer.slice(),rim:rim.slice(),score:+t.score||0,steps:+t.steps||0,stage:sg,seed:Number.isFinite(t.seed)?t.seed>>>0:Math.random()*4294967296>>>0};over=false;pops=[];anim=null;animEnd=0;
+    st={c:t.c,inner:t.inner.slice(),outer:t.outer.slice(),rim:rim.slice(),score:+t.score||0,steps:+t.steps||0,stage:sg,seed:Number.isFinite(t.seed)?t.seed>>>0:Math.random()*4294967296>>>0,auto:Math.min(+t.auto||0,+t.steps||0),run:+t.run||0,runA:!!t.runA,maxM:+t.maxM||0,maxA:+t.maxA||0,undos:+t.undos||0};over=false;pops=[];anim=null;animEnd=0;
     if(isOver()){delete DB.games[sg];return false}
     hideOv();fac.hist=[];ui();return true;
   }catch(e){delete DB.games[sg];return false}
@@ -950,8 +947,7 @@ function facTags(now){const lf=R*.13;FCELL.forEach((c,n)=>{const [r,i]=c,a=r==='
 const FVALS=['N','2N','>N','<N','N/2','!N','any'];
 const FACTS={DR:'Outer Right',DL:'Outer Left',IR:'Inner Right',IL:'Inner Left',MA:'Merge A',MB:'Merge B',MC:'Merge C',MD:'Merge D'};
 const fan=a=>FACTS[a]||(a==='T?'?'Go to —':'Go to Tab '+(+a.slice(1)+1));
-const FGOAL=100;
-const fac={on:false,i:0,hit:-1,speed:1,streak:0,timer:0,auto:false,why:'',clear:false,hist:[],jump:null,seen:new Set()};
+const fac={on:false,i:0,hit:-1,speed:1,streak:0,timer:0,auto:false,why:'',clear:false,hist:[],jump:null,seen:new Set(),boards:new Map(),loop:false};
 const fv=v=>v==='>N'?'> N':v==='<N'?'< N':v==='!N'?'not N':String(v);
 const fmatch=(k,v,N)=>{if(k==='any')return true;const t=v>0;if(k==='!N')return !(t&&v===N);return t&&(k==='N'?v===N:k==='2N'?v===2*N:k==='N/2'?v===N/2:k==='>N'?v>N:k==='<N'?v<N:false)};
 function frow(c,vs){const Ns=new Set();for(let k=0;k<14;k++)Ns.add(2**k);
@@ -979,10 +975,10 @@ const PAUSE='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"
 function facStat(){
   const s=$('facStat');if(!s)return;
   const rc=recOf('F');
-  s.innerHTML=`Auto <b>${fac.streak}</b> steps`+(fac.why?`<br>${fac.why}`:'');
+  s.innerHTML=`Auto <b>${fac.streak}</b> · Max <b>${rc.maxAuto||0}</b>`+(fac.why?`<br>${fac.why}`:'');
 }
 function facMark(){
-  $('facRows').querySelectorAll('.fac-row').forEach((li,n)=>{li.classList.toggle('cur',fac.on&&n===fac.i&&fac.hit<0);li.classList.toggle('hit',n===fac.hit)});
+  $('facRows').querySelectorAll('.fac-row').forEach((li,n)=>{li.classList.toggle('cur',fac.on&&fac.speed<16&&n===fac.i&&fac.hit<0);li.classList.toggle('hit',n===fac.hit)});
   const p=$('facPlay'),pl=fac.on?'Pause':'Play';if(p.dataset.st!==pl){p.dataset.st=pl;p.innerHTML=fac.on?PAUSE:PLAY;p.setAttribute('aria-label',pl)}
   $('facUndo').disabled=!fac.hist.length;
   facStat();
@@ -1029,12 +1025,15 @@ function facStop(why){
 }
 const facWait=ms=>{fac.timer=setTimeout(facTick,ms/fac.speed)};
 function facDo(a){
-  const before=st.steps;fac.auto=true;let ok=false;
+  const before=st.steps,bk=()=>DB.ptab+'|'+[st.c,...st.inner,...st.outer,...st.rim].join();fac.auto=true;let ok=false;
+  if(!fac.boards.size)fac.boards.set(bk(),1);
   const rot={DR:['outer',1],DL:['outer',-1],IR:['inner',1],IL:['inner',-1]}[a];
   if(rot){const [r,k]=rot;ok=act(()=>rotate(r,k));if(ok){const from=vis[r]-k*ST[r];vis[r]=from;snap[r]={from,t:performance.now()};requestDraw()}}
   else ok=act(()=>tapCell(FCELL['ABCD'.indexOf(a[1])]));
   fac.auto=false;
-  if(ok){fac.streak+=st.steps-before;fac.seen.clear()}
+  if(ok&&fac.speed>=8){anim=null;animEnd=0;pops=[];for(const r in vis){vis[r]=0;snap[r]=null}requestDraw()}
+  if(ok){fac.streak+=st.steps-before;fac.seen.clear();
+    if(st.steps>before)fac.boards.clear();else{const k=bk(),c=(fac.boards.get(k)||0)+1;fac.boards.set(k,c);if(c>=3)fac.loop=true}}
   return ok;
 }
 function facTick(){
@@ -1043,19 +1042,36 @@ function facTick(){
   if(drag){facWait(120);return}
   const rows=facProg();
   if(!rows.length){facStop('No rows');return}
+  if(fac.speed>=16){
+    fac.jump=null;fac.hit=-1;
+    const vs=FCELL.map(get),n=rows.findIndex(r=>frow(r.c,vs));
+    if(n<0){facStop('No row matched');return}
+    fac.i=n;const r=rows[n];
+    if(r.a[0]==='T'){const t=+r.a.slice(1);
+      if(!(t>=0&&t<DB.sets.length)){facStop(`Row ${n+1}: no tab`);return}
+      fac.seen.add(DB.ptab);if(fac.seen.has(t)){facStop(`* loop detected * at row ${n+1}`);return}
+      DB.ptab=t;facProg();fac.i=0;writeDB();facRows();facWait(260);return}
+    if(!facDo(r.a)){facStop(`Row ${n+1}: nothing changed`);return}
+    if(fac.loop){fac.loop=false;facStop(`* loop detected * at row ${n+1}`);return}
+    {const rc=recOf('F');if(fac.streak>(rc.maxAuto||0)){rc.maxAuto=fac.streak;writeDB()}}
+    facMark();
+    if(over){facStop('GAME OVER');return}
+    facWait(420);return;
+  }
   if(fac.jump!=null){DB.ptab=fac.jump;fac.jump=null;facProg();fac.i=0;fac.hit=-1;writeDB();facRows();facWait(260);return}
   if(fac.hit>=0){fac.hit=-1;fac.i=0;facMark();facWait(260);return}
   const r=rows[fac.i];
   if(r.a[0]==='T'&&frow(r.c,FCELL.map(get))){
     const t=+r.a.slice(1);
     if(!(t>=0&&t<DB.sets.length)){facStop(`Row ${fac.i+1}: no tab`);return}
-    fac.seen.add(DB.ptab);if(fac.seen.has(t)){fac.hit=fac.i;facStop(`Row ${fac.i+1}: tabs loop with no move`);return}
+    fac.seen.add(DB.ptab);if(fac.seen.has(t)){fac.hit=fac.i;facStop(`* loop detected * at row ${fac.i+1}`);return}
     fac.hit=fac.i;facMark();fac.jump=t;facWait(420);return;
   }
   if(frow(r.c,FCELL.map(get))){
     fac.hit=fac.i;facMark();
     if(!facDo(r.a)){facStop(`Row ${fac.i+1}: nothing changed`);return}
-    if(fac.streak>=FGOAL&&!fac.clear){fac.clear=true;const rc=recOf('F');rc.cleared=true;writeDB();$('facMsg').hidden=false}
+    if(fac.loop){fac.loop=false;facStop(`* loop detected * at row ${fac.i+1}`);return}
+    {const rc=recOf('F');if(fac.streak>(rc.maxAuto||0)){rc.maxAuto=fac.streak;writeDB()}}
     facMark();
     if(over){facStop('GAME OVER');return}
     facWait(420);return;
@@ -1066,10 +1082,9 @@ function facTick(){
 $('facPlay').addEventListener('click',e=>{e.stopPropagation();
   if(fac.on){facStop('Paused');return}
   if(over)return;
-  fac.on=true;fac.i=0;fac.hit=-1;fac.jump=null;fac.seen.clear();fac.why='';facMark();facWait(260)});
-$('facSpeed').addEventListener('click',e=>{e.stopPropagation();facPick($('facSpeed'),[.5,1,2,4,8].map(x=>[x+'×',x]),fac.speed,x=>{fac.speed=x;$('facSpeed').textContent=x+'×'},true)});
-$('facMsgOk').addEventListener('click',e=>{e.stopPropagation();$('facMsg').hidden=true});
-function facUndo(){if(!fac.hist.length||drag)return;facStop('');st=fac.hist.pop();over=false;pops=[];anim=null;animEnd=0;for(const r in vis){vis[r]=0;snap[r]=null}fac.streak=0;hideOv();ui();save()}
+  fac.on=true;fac.i=0;fac.hit=-1;fac.jump=null;fac.seen.clear();fac.boards.clear();fac.loop=false;fac.why='';facMark();facWait(260)});
+$('facSpeed').addEventListener('click',e=>{e.stopPropagation();facPick($('facSpeed'),[.5,1,2,4,8,16].map(x=>[x+'×',x]),fac.speed,x=>{fac.speed=x;$('facSpeed').textContent=x+'×'},true)});
+function facUndo(){if(!fac.hist.length||drag)return;facStop('');{const u=(st.undos||0)+1;st=fac.hist.pop();st.undos=u}over=false;pops=[];anim=null;animEnd=0;for(const r in vis){vis[r]=0;snap[r]=null}fac.streak=0;hideOv();ui();save()}
 $('facUndo').addEventListener('click',e=>{e.stopPropagation();facUndo()});
 $('facAdd').addEventListener('click',e=>{e.stopPropagation();facProg().push({c:['any','any','any','any'],a:'DR'});facEdit()});
 
